@@ -134,14 +134,8 @@ def update_cmd():
 
 
 def run_fix(fix):
-    """Run a Fix.  Returns (ok, output)."""
-    cmd = list(fix.cmd)
-    if fix.root and os.geteuid() != 0:
-        if not have("pkexec"):
-            return False, _("pkexec is missing, so admin fixes can't run.")
-        cmd = ["pkexec"] + cmd
-    code, out = sh(cmd, timeout=600)
-    return code == 0, out
+    """Run a Fix without progress.  Returns (ok, output)."""
+    return run_fix_stream(fix, lambda *_a: None)
 
 
 PROGRESS = [re.compile(r"(\d{1,3})(?:[.,]\d+)?\s?%"),              # 42%  /  42.5 %

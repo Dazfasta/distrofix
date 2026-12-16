@@ -1,6 +1,6 @@
 """Game controller not found / no vibration."""
 import os, re
-from core import Recipe, Result, Fix, OK, WARN, FAIL, INFO, recipe, sh, read
+from core import Recipe, Result, Fix, OK, WARN, FAIL, recipe, sh, read
 from i18n import _
 
 # USB vendors that make gamepads (Microsoft, Sony, Nintendo, Logitech, 8BitDo, GameSir,

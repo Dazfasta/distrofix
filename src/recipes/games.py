@@ -2,9 +2,9 @@
 
 Looks at Steam's own log for games that closed right after starting, at crash
 reports from Wine/Proton games, and at the system settings games need."""
-import glob, os, re, time
+import os, re, time
 from datetime import datetime
-from core import Recipe, Result, Fix, OK, WARN, FAIL, INFO, recipe, sh, read, have, distro
+from core import Recipe, Result, Fix, OK, WARN, FAIL, INFO, recipe, sh, read, have, distro, install_cmd
 from i18n import _
 
 STEAM = next((p for p in (os.path.expanduser("~/.local/share/Steam"), os.path.expanduser("~/.steam/steam"),
@@ -121,7 +121,7 @@ def vulkan32():
         return Result(OK, _("32-bit graphics driver is installed"))
     return Result(FAIL, _("32-bit graphics driver is missing"),
                   _("Steam and many games need it, or they won't start."),
-                  Fix(_("Install"), ["pacman", "-S", "--needed", "--noconfirm", need], root=True,
+                  Fix(_("Install"), install_cmd([need]), root=True,
                       explain=_("Installs {} from the official repositories.").format(need)))
 
 
@@ -161,7 +161,6 @@ def file_limit():
 def gamemode():
     if have("gamemoded"):
         return Result(OK, _("GameMode is installed"))
-    from core import install_cmd
     cmd = install_cmd(["gamemode", "lib32-gamemode"] if distro() == "arch" else ["gamemode"])
     return Result(INFO, _("GameMode isn't installed"),
                   _("GameMode gives games full CPU power while they run."),

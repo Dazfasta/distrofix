@@ -2,7 +2,7 @@
 firmware updates for the hardware itself (BIOS, SSD, mouse, dock … via fwupd/LVFS).
 
 Everything is installed from the distro's own repositories – never random websites."""
-import glob, json, os, re, time
+import glob, json, os, re
 from core import (Recipe, Result, Fix, OK, WARN, FAIL, INFO, recipe, sh, have, distro, read, install_cmd)
 from i18n import _
 
@@ -41,8 +41,7 @@ def nvidia():
     g = gpus[0]
     name = re.sub(r".*\[(GeForce[^\]]*|RTX[^\]]*|Quadro[^\]]*)\].*", r"\1", g["name"])
     if g["driver"] == "nvidia":
-        _c, ver = sh(["cat", "/sys/module/nvidia/version"])
-        return Result(OK, _("NVIDIA driver is installed ({})").format(ver or "?"), name)
+        return Result(OK, _("NVIDIA driver is installed ({})").format(read("/sys/module/nvidia/version") or "?"), name)
     fam = distro()
     if int(g["device"], 16) < 0x1e00:   # older than Turing (GTX 10xx and before)
         return Result(FAIL, _("{} is using the basic driver ({})").format(name, g["driver"] or _("none")),

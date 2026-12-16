@@ -4,8 +4,8 @@ Reads the package manager's own log, highlights the updates that usually break
 things (kernel, graphics, sound, desktop …) and offers to go back to the previous
 version from the local package cache."""
 import glob, os, re, time
-from datetime import datetime, timedelta
-from core import Recipe, Result, Fix, OK, WARN, FAIL, INFO, recipe, sh, read, distro, have
+from datetime import datetime
+from core import Recipe, Result, Fix, OK, WARN, FAIL, INFO, recipe, sh, read, distro, have, in_container
 from i18n import _
 
 DAYS = 4
@@ -139,6 +139,8 @@ def undo_fix(e, events):
 
 # ---------- checks ----------
 
+RESTART = Fix(_("Restart now"), ["systemctl", "reboot"], explain=_("Restarts the computer. Save your work first."))
+
 def boot_time():
     up = float(read("/proc/uptime", "0").split()[0])
     return time.time() - up
@@ -146,7 +148,6 @@ def boot_time():
 
 def kernel_modules():
     """After a kernel update without restart, new USB devices/drivers can't load."""
-    from core import in_container
     if in_container():
         return None
     rel = os.uname().release
@@ -155,12 +156,10 @@ def kernel_modules():
     return Result(FAIL, _("The system was updated but not restarted"),
                   _("The running kernel's drivers were replaced. New USB devices, sound or Wi-Fi "
                     "may stop working until you restart."),
-                  Fix(_("Restart now"), ["systemctl", "reboot"],
-                      explain=_("Restarts the computer. Save your work first.")))
+                  RESTART)
 
 
 def pending_reboot():
-    from core import in_container
     if in_container():
         return None
     ev = history(days=30) or []
@@ -170,8 +169,7 @@ def pending_reboot():
         return None
     return Result(WARN, _("Restart to finish updating"),
                   _("Updated since you last started the computer: {}").format(", ".join(late[:6])),
-                  Fix(_("Restart now"), ["systemctl", "reboot"],
-                      explain=_("Restarts the computer. Save your work first.")))
+                  RESTART)
 
 
 def recent_changes():

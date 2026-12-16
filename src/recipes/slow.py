@@ -1,6 +1,6 @@
 """The computer is slow: full disk, hot CPU, low memory, big logs and caches."""
-import glob, os, shutil
-from core import (Recipe, Result, Fix, OK, WARN, FAIL, INFO, recipe, sh, read, have,
+import glob, os
+from core import (Recipe, Result, Fix, OK, WARN, FAIL, recipe, sh, read, have,
                   distro, human)
 from i18n import _
 
