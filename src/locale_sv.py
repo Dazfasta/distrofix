@@ -298,3 +298,4 @@ T.update({
     "not formatted": "inte formaterad",
 })
 T["Windows drive and programs"] = "Windows-disk och program"
+T.update({"Other speakers / headphones": "Andra högtalare / hörlurar", "Other microphone": "Annan mikrofon"})

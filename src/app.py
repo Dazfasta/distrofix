@@ -452,10 +452,39 @@ class Window(Adw.ApplicationWindow):
         page = Adw.PreferencesPage()
         tv.set_content(page)
         again.connect("clicked", lambda _b: self.run(r, page))
-        self.nav.push(Adw.NavigationPage(title=r.title, child=tv))
+        np = Adw.NavigationPage(title=r.title, child=tv)
+        self.nav.push(np)
         self.run(r, page)
+        if r.live:
+            np.connect("hidden", lambda *_a: setattr(page, "_stop", True))
+            GLib.timeout_add(1000, self.live_tick, r, page)
+
+    def live_tick(self, r, page):
+        """Update the page in place when something changes (e.g. the volume)."""
+        if getattr(page, "_stop", False):
+            return False
+        if getattr(page, "_key", None) is None or getattr(page, "_busy", False):
+            return True
+        page._busy = True
+
+        def work():
+            res = r.run()
+            GLib.idle_add(done, res)
+
+        def done(res):
+            page._busy = False
+            if not getattr(page, "_stop", False) and self.key(res) != page._key:
+                self.show(r, page, res)
+            return False
+        threading.Thread(target=work, daemon=True).start()
+        return True
+
+    @staticmethod
+    def key(results):
+        return [(x.status, x.title, x.detail) for x in results]
 
     def run(self, r, page):
+        page._key = None
         for g in list(getattr(page, "_groups", [])):
             page.remove(g)
         spin = Adw.PreferencesGroup()
@@ -486,6 +515,7 @@ class Window(Adw.ApplicationWindow):
             grp.add(self.row(res, r, page))
         page.add(grp)
         page._groups = [grp]
+        page._key = self.key(results)
         return False
 
     def row(self, res, r, page):

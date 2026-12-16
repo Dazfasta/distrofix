@@ -34,6 +34,27 @@ def _name(target):
     return m.group(1) if m else ""
 
 
+def _devices(kind):
+    """[(id, name, is_default)] for 'Sinks' or 'Sources' in the Audio section of wpctl status."""
+    _c, out = sh(["wpctl", "status"])
+    out = out.split("Video")[0]
+    sec = re.search(kind + r":\n(.*?)(?:\n\s*│?\s*\n|\n\s*[├└])", out, re.S)
+    devs = []
+    for line in (sec.group(1).splitlines() if sec else []):
+        m = re.search(r"(\*)?\s+(\d+)\.\s+(.+?)\s*(?:\[vol:.*)?$", line)
+        if m:
+            devs.append((m.group(2), m.group(3).strip(), bool(m.group(1))))
+    return devs
+
+
+def _switch(kind):
+    """One row per other device, with a button that makes it the default."""
+    what = _("Other speakers / headphones") if kind == "Sinks" else _("Other microphone")
+    return [Result(INFO, name, what,
+                   Fix(_("Use this"), ["wpctl", "set-default", nid], confirm=False))
+            for nid, name, default in _devices(kind) if not default]
+
+
 def output():
     vol, muted = _vol("@DEFAULT_AUDIO_SINK@")
     name = _name("@DEFAULT_AUDIO_SINK@")
@@ -41,8 +62,7 @@ def output():
         return Result(FAIL, _("No speakers or headphones found"),
                       _("The computer can't see any sound output. Check the cable or USB, "
                         "then restart sound."), RESTART)
-    res = [Result(INFO, _("Sound plays through: {}").format(name),
-                  _("If this is the wrong device, pick another one in Settings → Sound."))]
+    res = [Result(OK, _("Sound plays through: {}").format(name))]
     if muted:
         res.append(Result(FAIL, _("Your speakers are muted"), "",
                           Fix(_("Unmute"), ["wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "0"])))
@@ -51,7 +71,7 @@ def output():
                           Fix(_("Set to 50%"), ["wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", "0.5"])))
     else:
         res.append(Result(OK, _("Volume is {}%").format(round(vol * 100))))
-    return res
+    return res + _switch("Sinks")
 
 
 def mic():
@@ -66,11 +86,11 @@ def mic():
     if vol < 0.05:
         return Result(WARN, _("The microphone volume is almost zero"), name,
                       Fix(_("Set to 80%"), ["wpctl", "set-volume", "@DEFAULT_AUDIO_SOURCE@", "0.8"]))
-    return Result(OK, _("Microphone works: {} ({}%)").format(name, round(vol * 100)))
+    return [Result(OK, _("Microphone works: {} ({}%)").format(name, round(vol * 100)))] + _switch("Sources")
 
 
 recipe(Recipe("sound", "audio-volume-muted-symbolic", _("No sound"),
               _("Speakers, headset, microphone"),
               ["sound", "audio", "speaker", "headset", "mic", "microphone", "volume",
                "ljud", "högtalare", "mikrofon", "discord"],
-              [services, output, mic]))
+              [services, output, mic], live=True))

@@ -38,6 +38,7 @@ class Recipe:
     subtitle: str
     keywords: list = field(default_factory=list)   # for the search box (any language)
     checks: list = field(default_factory=list)     # functions returning Result or [Result]
+    live: bool = False         # cheap checks: re-check every second while the page is open
 
     def run(self, on_step=None):
         out = []
