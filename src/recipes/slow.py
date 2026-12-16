@@ -138,7 +138,7 @@ def coredumps():
                       explain=_("Deletes saved crash reports. Nothing else is touched.")))
 
 
-recipe(Recipe("slow", "speedometer-symbolic", _("Computer is slow"),
+recipe(Recipe("slow", "power-profile-performance-symbolic", _("Computer is slow"),
               _("Full disk, hot processor, low memory"),
               ["slow", "lag", "disk", "space", "full", "hot", "temperature", "memory", "ram",
                "seg", "långsam", "disk", "varm", "minne"],

@@ -17,7 +17,7 @@ APP_ID = "io.github.dazfasta.FixApp"
 APP_NAME = "FixApp"          # working title – rename later
 VERSION = "0.1.0"
 HERE = os.path.dirname(os.path.abspath(__file__))
-ICONS = {core.OK: "emblem-ok-symbolic", core.WARN: "dialog-warning-symbolic",
+ICONS = {core.OK: "object-select-symbolic", core.WARN: "dialog-warning-symbolic",
          core.FAIL: "dialog-error-symbolic", core.INFO: "dialog-information-symbolic"}
 # colour of each card's icon tile
 COLORS = {"yesterday": "blue", "games": "purple", "anticheat": "red", "sound": "orange",
@@ -303,7 +303,7 @@ class BiosWizard(Adw.Dialog):
     # step 3 – restart into BIOS
     def page_finish(self):
         name = os.path.basename(self.file)
-        page, box, lbl = self._page(_("Install"), "emblem-ok-symbolic", _("Ready to install"),
+        page, box, lbl = self._page(_("Install"), "object-select-symbolic", _("Ready to install"),
                                     _("Leave the USB stick in. Press the button – the computer restarts straight "
                                       "into the BIOS. There: Tool → EZ Flash → pick {}.\n\n"
                                       "Don't turn the computer off while it flashes (about 3 minutes).").format(name))
@@ -413,7 +413,7 @@ class Window(Adw.ApplicationWindow):
         def done(out):
             bad = [(r, xs) for r, xs in out if xs]
             if not bad:
-                tv.set_content(Adw.StatusPage(icon_name="emblem-ok-symbolic", title=_("Everything looks fine"),
+                tv.set_content(Adw.StatusPage(icon_name="object-select-symbolic", title=_("Everything looks fine"),
                                               description=_("No problems found.")))
                 return False
             page = Adw.PreferencesPage()
