@@ -82,8 +82,12 @@ def printers():
     _c, out = sh(["lpstat", "-p"])
     names = re.findall(r"^printer (\S+)", out, re.M)
     if not names:
+        tool = (["gnome-control-center", "printers"] if have("gnome-control-center") else
+                ["systemsettings", "kcm_printer_manager"] if have("systemsettings") else
+                ["system-config-printer"] if have("system-config-printer") else None)
         return Result(INFO, _("No printer is set up"),
-                      _("Add one in Settings → Printers. Most network printers are found automatically."))
+                      _("Most network printers are found automatically."),
+                      Fix(_("Add printer"), tool, confirm=False) if tool else None)
     disabled = re.findall(r"^printer (\S+) disabled", out, re.M)
     if disabled:
         return Result(WARN, _("Printer is paused: {}").format(disabled[0]), "",

@@ -4,7 +4,7 @@ Looks at Steam's own log for games that closed right after starting, at crash
 reports from Wine/Proton games, and at the system settings games need."""
 import json, os, re, time, urllib.request
 from datetime import datetime
-from core import Recipe, Result, Fix, OK, WARN, FAIL, INFO, recipe, sh, read, have, distro, install_cmd
+from core import Recipe, Result, Fix, OK, WARN, FAIL, INFO, recipe, sh, read, have, distro, install_cmd, to_bios_fix
 from i18n import _
 
 STEAM = next((p for p in (os.path.expanduser("~/.local/share/Steam"), os.path.expanduser("~/.steam/steam"),
@@ -103,8 +103,9 @@ def wine_crashes():
 
 def vulkan():
     if not have("vulkaninfo"):
-        pk = {"arch": "vulkan-tools", "debian": "vulkan-tools", "fedora": "vulkan-tools"}.get(distro())
-        return Result(INFO, _("Can't test Vulkan"), _("Install '{}' to let the app test graphics.").format(pk or "vulkan-tools"))
+        cmd = install_cmd(["vulkan-tools"])
+        return Result(INFO, _("Can't test graphics yet"), _("A small tool is needed to test Vulkan."),
+                      Fix(_("Install"), cmd, root=True) if cmd else None)
     code, out = sh(["vulkaninfo", "--summary"], timeout=20)
     gpus = re.findall(r"deviceName\s*=\s*(.+)", out)
     real = [g for g in gpus if "llvmpipe" not in g.lower()]
@@ -214,7 +215,7 @@ def anticheat_ready():
                              if setup and setup[0] == 1 else "")))
     res.append(Result(OK, _("TPM 2.0 chip found")) if os.path.exists("/dev/tpmrm0") else
                Result(FAIL, _("No TPM 2.0 chip found"),
-                      _("Turn on TPM in the BIOS (Intel: PTT, AMD: fTPM).")))
+                      _("Turn on TPM in the BIOS (Intel: PTT, AMD: fTPM)."), to_bios_fix()))
     if os.listdir("/sys/class/iommu") if os.path.isdir("/sys/class/iommu") else []:
         if "iommu=pt" in read("/proc/cmdline"):
             res.append(Result(FAIL, _("IOMMU is in passthrough mode"),
@@ -223,7 +224,7 @@ def anticheat_ready():
             res.append(Result(OK, _("IOMMU is on")))
     else:
         res.append(Result(FAIL, _("IOMMU is off"),
-                          _("Turn it on in the BIOS (Intel: VT-d, AMD: IOMMU / AMD-Vi).")))
+                          _("Turn it on in the BIOS (Intel: VT-d, AMD: IOMMU / AMD-Vi)."), to_bios_fix()))
     lock = read("/sys/kernel/security/lockdown")
     res.append(Result(OK, _("Kernel lockdown is on")) if "[none]" not in lock and lock else
                Result(WARN, _("Kernel lockdown is off"),

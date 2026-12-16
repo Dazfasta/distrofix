@@ -300,3 +300,14 @@ T.update({
 T["Windows drive and programs"] = "Windows-disk och program"
 T.update({"Other speakers / headphones": "Andra högtalare / hörlurar", "Other microphone": "Annan mikrofon"})
 T.update({"{} updated to {}": "{} uppdaterades till {}", "Installs the previous version of {}.": "Installerar förra versionen av {}."})
+T.update({
+    "A firewall blocks other computers from reaching yours, especially on public Wi-Fi.": "En brandvägg hindrar andra datorer från att nå din, särskilt på publikt Wi-Fi.",
+    "A small tool is needed to test Vulkan.": "Ett litet verktyg behövs för att testa Vulkan.",
+    "Add printer": "Lägg till skrivare", "Can't test graphics yet": "Kan inte testa grafiken än",
+    "Close {}": "Stäng {}", "Closes {}. Anything unsaved in it is lost.": "Stänger {}. Det som inte är sparat i den försvinner.",
+    "Install and turn on": "Installera och slå på",
+    "Installs the firewall 'ufw' and turns it on. Games, Steam and browsing keep working.": "Installerar brandväggen 'ufw' och slår på den. Spel, Steam och surfande fungerar som vanligt.",
+    "Most network printers are found automatically.": "De flesta nätverksskrivare hittas automatiskt.",
+    "Restarts the computer straight into the BIOS settings. Save your work first.": "Startar om datorn direkt in i BIOS-inställningarna. Spara ditt arbete först.",
+    "Xbox controllers over Bluetooth need the 'xpadneo' driver for vibration. With a USB cable, vibration works without it.": "Xbox-kontroller via Bluetooth behöver drivrutinen 'xpadneo' för vibration. Med USB-kabel fungerar vibrationen utan den.",
+})

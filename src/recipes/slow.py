@@ -114,12 +114,16 @@ def busy():
     a = snap(); _t.sleep(2); b = snap()
     hz = os.sysconf("SC_CLK_TCK")
     me = {str(os.getpid()), str(os.getppid())}
-    use = sorted(((b[p][0] - a[p][0]) / hz / 2 * 100, b[p][1]) for p in b if p in a and p not in me)
-    hogs = [(c, n) for c, n in reversed(use[-3:]) if c >= 50]
+    use = sorted(((b[p][0] - a[p][0]) / hz / 2 * 100, b[p][1], p) for p in b if p in a and p not in me)
+    hogs = [x for x in reversed(use[-3:]) if x[0] >= 50]
     if not hogs:
         return Result(OK, _("No program is hogging the processor"))
-    return Result(WARN, _("{} is using a lot of processor power ({:.0f}%)").format(hogs[0][1], hogs[0][0]),
-                  _("If you don't need it right now, close it."))
+    cpu, name, pid = hogs[0]
+    mine = os.stat(f"/proc/{pid}").st_uid == os.getuid() if os.path.exists(f"/proc/{pid}") else False
+    return Result(WARN, _("{} is using a lot of processor power ({:.0f}%)").format(name, cpu),
+                  _("If you don't need it right now, close it."),
+                  Fix(_("Close {}").format(name), ["kill", pid],
+                      explain=_("Closes {}. Anything unsaved in it is lost.").format(name)) if mine else None)
 
 
 def coredumps():

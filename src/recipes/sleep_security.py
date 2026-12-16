@@ -54,8 +54,13 @@ def firewall():
                             "especially on public Wi-Fi."),
                           Fix(_("Turn on"), cmd, root=True,
                               explain=_("Turns on the firewall. Games, Steam and browsing keep working.")))
+    from core import install_cmd
+    cmd = install_cmd(["ufw"])
     return Result(INFO, _("No firewall installed"),
-                  _("Install 'ufw' (or your distro's firewall) if you use public Wi-Fi."))
+                  _("A firewall blocks other computers from reaching yours, especially on public Wi-Fi."),
+                  Fix(_("Install and turn on"), ["sh", "-c", " ".join(cmd) + " && systemctl enable --now ufw && ufw --force enable"],
+                      root=True, explain=_("Installs the firewall 'ufw' and turns it on. Games, Steam and "
+                                           "browsing keep working.")) if cmd else None)
 
 
 def updates():

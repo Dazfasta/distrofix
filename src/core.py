@@ -134,6 +134,11 @@ def update_cmd():
             "suse": ["zypper", "--non-interactive", "update"]}.get(distro())
 
 
+def to_bios_fix():
+    return Fix(_("Restart into BIOS"), ["systemctl", "reboot", "--firmware-setup"],
+               explain=_("Restarts the computer straight into the BIOS settings. Save your work first."))
+
+
 def run_fix(fix):
     """Run a Fix without progress.  Returns (ok, output)."""
     return run_fix_stream(fix, lambda *_a: None)

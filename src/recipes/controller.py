@@ -69,8 +69,8 @@ def vibration():
             detail = _("The driver doesn't support vibration for this model. "
                        "Switching the controller to Xbox mode often helps.")
             if "xbox" in p["name"].lower():
-                detail = _("Xbox controllers over Bluetooth need the 'xpadneo' driver for vibration: "
-                           "https://github.com/atar-axis/xpadneo")
+                detail = _("Xbox controllers over Bluetooth need the 'xpadneo' driver for vibration. "
+                           "With a USB cable, vibration works without it.")
             res.append(Result(WARN, _("No vibration on {}").format(p["name"]), detail))
     return res
 
