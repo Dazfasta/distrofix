@@ -13,6 +13,11 @@ import core
 import recipes  # noqa: F401
 import settings
 
+def spinner(**kw):
+    """Adw.Spinner needs libadwaita 1.6 – fall back to Gtk.Spinner on older distros (Ubuntu 24.04)."""
+    return Adw.Spinner(**kw) if hasattr(Adw, "Spinner") else Gtk.Spinner(spinning=True, **kw)
+
+
 APP_ID = "io.github.dazfasta.Distrofix"
 APP_NAME = "Distrofix"
 VERSION = "0.1.0"
@@ -239,7 +244,7 @@ class BiosWizard(Adw.Dialog):
             self.list.remove(row)
         if not sticks:
             w = Adw.ActionRow(title=_("Waiting for a USB stick…"))
-            w.add_prefix(Adw.Spinner())
+            w.add_prefix(spinner())
             self.list.append(w)
         for st in sticks:
             row = Adw.ActionRow(title=f"{st['model']} – {st['label'] or st['path']}",
@@ -424,7 +429,7 @@ class Window(Adw.ApplicationWindow):
             n = sum(len(xs) for _r, xs in bad)
             page.add(self.summary(n))
             for r, xs in bad:
-                grp = Adw.PreferencesGroup(title=r.title)
+                grp = Adw.PreferencesGroup(title=GLib.markup_escape_text(r.title))
                 for res in xs:
                     grp.add(self.row(res, r, page))
                 page.add(grp)
@@ -501,7 +506,7 @@ class Window(Adw.ApplicationWindow):
             page.remove(g)
         spin = Adw.PreferencesGroup()
         row = Adw.ActionRow(title=_("Checking your computer…"))
-        row.add_prefix(Adw.Spinner())
+        row.add_prefix(spinner())
         bar = Gtk.ProgressBar(valign=Gtk.Align.CENTER, width_request=160)
         row.add_suffix(bar)
         spin.add(row)

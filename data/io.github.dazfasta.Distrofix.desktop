@@ -2,7 +2,7 @@
 Type=Application
 Name=Distrofix
 Comment=Fix common Linux problems with one click
-Exec=python3 -I /home/admin/Projects/distrofix/src/app.py
+Exec=distrofix
 Icon=io.github.dazfasta.Distrofix
 Categories=System;Settings;Utility;
 Keywords=fix;repair;troubleshoot;sound;driver;firmware;game;

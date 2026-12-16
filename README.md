@@ -1,11 +1,77 @@
 # Distrofix
 
-A fix-it app for Linux beginners. Pick what's wrong ("No sound", "Controller",
-"Computer is slow") – the app checks your computer, explains the problem in plain
-words and offers a **Fix** button. Nothing changes until you press it.
+**Fix common Linux problems with one click – no terminal needed.**
 
-    python3 src/app.py                 # open the app
-    python3 src/app.py --check sound   # run a check in the terminal
+Distrofix checks your computer, tells you in plain words what's wrong, and fixes it when you press a button.
+It's made for people who are new to Linux – and for everyone who'd rather not google terminal commands.
 
-Each problem is a *recipe* in `src/recipes/` – a list of small checks that return
-ok / warning / problem, with an optional fix. Translations live in `src/locale_<code>.py`.
+![Distrofix home](screenshots/home.png)
+
+## What it does
+
+| Card | What it checks and fixes |
+|---|---|
+| ⭐ **Just installed Linux** | Flathub app store, video/music codecs, 32-bit support for Steam, Steam itself, the Windows dual-boot clock, SSD upkeep, swap (zram) |
+| 🕘 **It worked yesterday** | Shows what was updated in the last days and lets you **go back** to the previous version – kernel, drivers, Mesa… |
+| 🎮 **Game won't start** | Steam games that close right away, Wine/Proton crashes, Vulkan, 32-bit drivers, memory map limit, split-lock slowdowns, GameMode |
+| 🛡️ **Anti-cheat games** | Which of your Steam games block Linux, and whether your PC is ready for Linux anti-cheat (Secure Boot, TPM, IOMMU) |
+| 🔇 **No sound** | Sound system, muted or silent speakers and microphone, switch device – updates live while you change the volume |
+| 📶 **Internet & Bluetooth** | No internet, DNS, Wi-Fi/Bluetooth switched off, hotel Wi-Fi login, printers |
+| 🕹️ **Controller** | Controller not found, vibration, permissions |
+| 🔧 **Drivers & firmware** | NVIDIA driver, Wi-Fi cards, missing firmware, firmware updates (fwupd), known-bad SSD firmware, **BIOS updates for ASUS boards – downloaded, put on a USB stick and installed from inside the app** |
+| 🌙 **Sleep & wake** | NVIDIA sleep problems, what woke the computer |
+| 🔒 **Safety & updates** | Updates waiting, firewall, system snapshots, remote login |
+| 🐢 **Computer is slow** | Full disks, package cache, logs, crash dumps, temperature, memory, programs hogging the processor |
+| 🪟 **Coming from Windows** | Opening the Windows drive, Linux programs that replace Photoshop, Office, Premiere and more |
+
+Press **Check everything** to see every problem at once:
+
+![Check everything](screenshots/check.png)
+
+| | |
+|---|---|
+| ![Just installed Linux](screenshots/setup.png) | ![Game won't start](screenshots/games.png) |
+
+## Works on every big distro
+
+Arch, Manjaro, EndeavourOS · Ubuntu, Linux Mint, Pop!_OS, Debian · Fedora · openSUSE ·
+Bazzite, SteamOS and other image-based systems.
+Distrofix finds the right package tool by itself.
+
+## Safe by design
+
+- **Nothing changes until you press a button.** Checking only reads.
+- Before a fix runs you see exactly what it will do, including the command.
+- Admin rights are asked for through your desktop's normal password prompt, only for that one fix.
+- Every fix shows a progress bar and the full log.
+
+## Install
+
+You need Python 3 with GTK 4 and libadwaita – the installer adds them if they're missing.
+
+```sh
+git clone https://github.com/Dazfasta/distrofix
+cd distrofix
+./install.sh
+```
+
+Or download the latest release, unpack it and run `./install.sh`.
+Distrofix installs for your user only. Remove it again with `./install.sh uninstall`.
+
+## Languages
+
+English and Swedish. The app follows your system language; change it under ☰ → Settings.
+Translations are welcome – copy `src/locale_sv.py` to `locale_<code>.py` and translate the right-hand side.
+
+## Settings
+
+Dark/light mode, language, and an optional **daily check** that sends you a notification if something is wrong.
+
+## Contributing
+
+Each card is a small Python file in `src/recipes/`. A check returns a result, and optionally a fix (a command).
+Try a card from the terminal with `python3 src/app.py --check sound` (`--list` shows all cards).
+
+## License
+
+GPL-3.0
