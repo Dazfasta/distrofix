@@ -65,6 +65,46 @@ def _debian_history(since):
     return ev
 
 
+def _suse_history(since):
+    ev = []
+    for line in read("/var/log/zypp/history").splitlines():
+        f = line.split("|")
+        if len(f) < 4 or f[1] not in ("install", "remove"):
+            continue
+        try:
+            when = datetime.strptime(f[0], "%Y-%m-%d %H:%M:%S")
+        except ValueError:
+            continue
+        if when.timestamp() >= since:
+            ev.append({"when": when, "action": "installed" if f[1] == "install" else "removed",
+                       "name": f[2], "old": "", "new": f[3]})
+    return ev
+
+
+def _fedora_history(since):
+    ev, pat = [], re.compile(r"^(\S+) \w+ (Upgrade|Upgraded|Install|Erase|Downgrade): (.+)-([^-]+-[^-]+)\.\w+$")
+    olds = {}
+    for logf in ("/var/log/dnf.rpm.log",):
+        for line in read(logf).splitlines():
+            m = pat.match(line)
+            if not m:
+                continue
+            try:
+                when = datetime.fromisoformat(m.group(1))
+            except ValueError:
+                continue
+            kind, name, ver = m.group(2), m.group(3), m.group(4)
+            if kind == "Upgraded":
+                olds[name] = ver
+                continue
+            if when.timestamp() < since:
+                continue
+            action = {"Upgrade": "upgraded", "Install": "installed", "Erase": "removed",
+                      "Downgrade": "downgraded"}[kind]
+            ev.append({"when": when, "action": action, "name": name, "old": olds.pop(name, ""), "new": ver})
+    return ev
+
+
 def history(days=DAYS):
     since = time.time() - days * 86400
     fam = distro()
@@ -72,6 +112,10 @@ def history(days=DAYS):
         return _arch_history(since)
     if fam == "debian":
         return _debian_history(since)
+    if fam == "fedora":
+        return _fedora_history(since)
+    if fam == "suse":
+        return _suse_history(since)
     return None
 
 
@@ -104,6 +148,9 @@ def undo_fix(e, events):
     if fam == "debian":
         return Fix(_("Go back"), ["apt-get", "install", "-y", "--allow-downgrades"] +
                    [f"{x['name']}={x['old']}" for x in group], root=True, explain=explain)
+    if fam == "fedora":
+        return Fix(_("Go back"), ["dnf", "downgrade", "-y"] + [f"{x['name']}-{x['old']}" for x in group],
+                   root=True, explain=explain)
     return None
 
 

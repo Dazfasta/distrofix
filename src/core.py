@@ -19,6 +19,7 @@ class Fix:
     root: bool = False         # needs admin rights (runs through pkexec)
     explain: str = ""          # shown before running, in plain words
     confirm: bool = True       # False = harmless (open a website/app), run without asking
+    action: str = ""           # in-app flow instead of a command (e.g. "bios")
 
 
 @dataclass
@@ -38,9 +39,11 @@ class Recipe:
     keywords: list = field(default_factory=list)   # for the search box (any language)
     checks: list = field(default_factory=list)     # functions returning Result or [Result]
 
-    def run(self):
+    def run(self, on_step=None):
         out = []
-        for chk in self.checks:
+        for i, chk in enumerate(self.checks):
+            if on_step:
+                on_step(i, len(self.checks))
             try:
                 r = chk()
             except Exception as e:  # a broken check must never crash the app
@@ -94,6 +97,36 @@ def distro():
         if any(k in ids.split() for k in keys):
             return fam
     return "unknown"
+
+
+def immutable():
+    """Bazzite, SteamOS, Silverblue, Kinoite … – the system part is read-only."""
+    return os.path.exists("/run/ostree-booted") or read("/etc/os-release").find("ID=steamos") >= 0
+
+
+INSTALL = {"arch": ["pacman", "-S", "--needed", "--noconfirm"],
+           "debian": ["apt-get", "install", "-y"],
+           "fedora": ["dnf", "install", "-y"],
+           "suse": ["zypper", "--non-interactive", "install"]}
+
+
+def install_cmd(pkgs):
+    """Command that installs packages on this distro, or None if we can't."""
+    if immutable():
+        if os.path.exists("/run/ostree-booted") and have("rpm-ostree"):
+            return ["rpm-ostree", "install", "--idempotent", "--apply-live"] + list(pkgs)
+        return None
+    base = INSTALL.get(distro())
+    return base + list(pkgs) if base else None
+
+
+def update_cmd():
+    if immutable():
+        return ["rpm-ostree", "upgrade"] if have("rpm-ostree") else None
+    return {"arch": ["pacman", "-Syu", "--noconfirm"],
+            "debian": ["sh", "-c", "apt-get update && apt-get -y upgrade"],
+            "fedora": ["dnf", "-y", "upgrade"],
+            "suse": ["zypper", "--non-interactive", "update"]}.get(distro())
 
 
 def run_fix(fix):

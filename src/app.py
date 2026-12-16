@@ -144,6 +144,186 @@ class ProgressDialog(Adw.Dialog):
         return False
 
 
+class BiosWizard(Adw.Dialog):
+    """Download the new BIOS, put it on a USB stick, restart into the BIOS – all in the app."""
+    def __init__(self, win):
+        import bios
+        self.bios, self.win, self.file = bios, win, None
+        super().__init__(title=_("Update BIOS"), content_width=520, content_height=560)
+        self.nav = Adw.NavigationView()
+        self.set_child(self.nav)
+        self.info = bios.fetch_latest() or {}
+        self.nav.add(self.page_download())
+
+    def _page(self, title, icon, heading, text):
+        tv = Adw.ToolbarView()
+        tv.add_top_bar(Adw.HeaderBar())
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14,
+                      margin_top=6, margin_bottom=24, margin_start=24, margin_end=24)
+        box.append(Gtk.Image(icon_name=icon, pixel_size=56, css_classes=["accent"]))
+        box.append(Gtk.Label(label=heading, css_classes=["title-2"], wrap=True, justify=Gtk.Justification.CENTER))
+        lbl = Gtk.Label(label=text, wrap=True, justify=Gtk.Justification.CENTER, css_classes=["dim-label"])
+        box.append(lbl)
+        tv.set_content(Gtk.ScrolledWindow(child=box, vexpand=True))
+        return Adw.NavigationPage(title=title, child=tv), box, lbl
+
+    # step 1 – download
+    def page_download(self):
+        b = self.bios.board()
+        page, box, lbl = self._page(_("Download"), "folder-download-symbolic",
+                                    _("BIOS {} → {}").format(b["version"], self.info.get("version", "?")),
+                                    self.info.get("notes", ""))
+        self.bar = Gtk.ProgressBar(show_text=True)
+        self.bar.set_text(_("Ready to download {}").format(self.info.get("size", "")))
+        box.append(self.bar)
+        btn = Gtk.Button(label=_("Download"), halign=Gtk.Align.CENTER, css_classes=["suggested-action", "pill"])
+        box.append(btn)
+
+        def go(_b):
+            btn.set_sensitive(False)
+
+            def work():
+                try:
+                    path = self.bios.download(self.info, lambda f, t: GLib.idle_add(self._dl, f, t))
+                    GLib.idle_add(self._downloaded, path)
+                except Exception as e:
+                    GLib.idle_add(self._fail, str(e), btn)
+            threading.Thread(target=work, daemon=True).start()
+        btn.connect("clicked", go)
+        return page
+
+    def _dl(self, frac, text):
+        if frac is None:
+            self.bar.pulse()
+        else:
+            self.bar.set_fraction(frac)
+        self.bar.set_text(_("Downloading… {}").format(text))
+        return False
+
+    def _fail(self, msg, btn):
+        self.bar.add_css_class("error")
+        self.bar.set_text(_("Failed: {}").format(msg))
+        btn.set_sensitive(True)
+        btn.set_label(_("Try again"))
+        return False
+
+    def _downloaded(self, path):
+        self.file = path
+        self.bar.set_fraction(1)
+        self.bar.set_text(_("Downloaded and verified ✓"))
+        self.nav.push(self.page_usb())
+        return False
+
+    # step 2 – USB stick
+    def page_usb(self):
+        page, box, lbl = self._page(_("USB stick"), "drive-removable-media-symbolic",
+                                    _("Plug in a USB stick"),
+                                    _("The BIOS file goes on a USB stick. Any small stick works."))
+        self.list = Gtk.ListBox(css_classes=["boxed-list"], selection_mode=Gtk.SelectionMode.NONE)
+        box.append(self.list)
+        self.usb_bar = Gtk.ProgressBar(visible=False)
+        box.append(self.usb_bar)
+        self._sticks = None
+        self._poll = GLib.timeout_add_seconds(2, self._refresh_usb)
+        self._refresh_usb()
+        page.connect("hidden", lambda *_a: GLib.source_remove(self._poll) if self._poll else None)
+        return page
+
+    def _refresh_usb(self):
+        sticks = self.bios.usb_sticks()
+        key = [(s["path"], s["fs"], s["mount"]) for s in sticks]
+        if key == self._sticks:
+            return True
+        self._sticks = key
+        while (row := self.list.get_row_at_index(0)) is not None:
+            self.list.remove(row)
+        if not sticks:
+            w = Adw.ActionRow(title=_("Waiting for a USB stick…"))
+            w.add_prefix(Adw.Spinner())
+            self.list.append(w)
+        for st in sticks:
+            row = Adw.ActionRow(title=f"{st['model']} – {st['label'] or st['path']}",
+                                subtitle=f"{core.human(st['size'])} · {st['fs'] or _('not formatted')}")
+            if st["fs"] == "vfat":
+                b = Gtk.Button(label=_("Use this"), valign=Gtk.Align.CENTER, css_classes=["suggested-action", "pill"])
+                b.connect("clicked", lambda _b, st=st: self._copy(st))
+            else:
+                b = Gtk.Button(label=_("Format and use"), valign=Gtk.Align.CENTER, css_classes=["destructive-action", "pill"])
+                b.connect("clicked", lambda _b, st=st: self._ask_format(st))
+            row.add_suffix(b)
+            self.list.append(row)
+        return True
+
+    def _ask_format(self, st):
+        d = Adw.AlertDialog(heading=_("Erase {}?").format(st["model"]),
+                            body=_("Everything on this USB stick ({}) will be deleted so the BIOS can read it.")
+                            .format(core.human(st["size"])))
+        d.add_response("cancel", _("Cancel"))
+        d.add_response("go", _("Erase and use"))
+        d.set_response_appearance("go", Adw.ResponseAppearance.DESTRUCTIVE)
+        d.connect("response", lambda _d, r: r == "go" and self._copy(st, fmt=True))
+        d.present(self)
+
+    def _copy(self, st, fmt=False):
+        self.list.set_sensitive(False)
+        self.usb_bar.set_visible(True)
+        self.usb_bar.set_show_text(True)
+        pulse = GLib.timeout_add(120, lambda: (self.usb_bar.pulse(), True)[1])
+        self.usb_bar.set_text(_("Formatting…") if fmt else _("Copying…"))
+
+        def work():
+            try:
+                if fmt:
+                    self.bios.format_fat32(st)
+                    GLib.idle_add(self.usb_bar.set_text, _("Copying…"))
+                    st2 = next((x for x in self.bios.usb_sticks() if x["path"] == st["path"]), st)
+                else:
+                    st2 = st
+                self.bios.copy_to_usb(self.file, st2)
+                GLib.idle_add(done, None)
+            except Exception as e:
+                GLib.idle_add(done, str(e))
+
+        def done(err):
+            GLib.source_remove(pulse)
+            if err:
+                self.usb_bar.set_text(_("Failed: {}").format(err))
+                self.usb_bar.add_css_class("error")
+                self.list.set_sensitive(True)
+            else:
+                self.usb_bar.set_fraction(1)
+                self.usb_bar.set_text(_("Done ✓"))
+                if self._poll:
+                    GLib.source_remove(self._poll)
+                    self._poll = None
+                self.nav.push(self.page_finish())
+            return False
+        threading.Thread(target=work, daemon=True).start()
+
+    # step 3 – restart into BIOS
+    def page_finish(self):
+        name = os.path.basename(self.file)
+        page, box, lbl = self._page(_("Install"), "emblem-ok-symbolic", _("Ready to install"),
+                                    _("Leave the USB stick in. Press the button – the computer restarts straight "
+                                      "into the BIOS. There: Tool → EZ Flash → pick {}.\n\n"
+                                      "Don't turn the computer off while it flashes (about 3 minutes).").format(name))
+        btn = Gtk.Button(label=_("Restart into BIOS"), halign=Gtk.Align.CENTER, css_classes=["suggested-action", "pill"])
+
+        def ask(_b):
+            d = Adw.AlertDialog(heading=_("Restart now?"), body=_("Save your work first. Open programs will close."))
+            d.add_response("cancel", _("Cancel"))
+            d.add_response("go", _("Restart"))
+            d.set_response_appearance("go", Adw.ResponseAppearance.SUGGESTED)
+            d.connect("response", lambda _d, r: r == "go" and core.sh(["systemctl", "reboot", "--firmware-setup"]))
+            d.present(self)
+        btn.connect("clicked", ask)
+        box.append(btn)
+        later = Gtk.Button(label=_("I'll do it later"), halign=Gtk.Align.CENTER, css_classes=["flat"])
+        later.connect("clicked", lambda _b: self.close())
+        box.append(later)
+        return page
+
+
 class Window(Adw.ApplicationWindow):
     def __init__(self, app):
         super().__init__(application=app, title=APP_NAME, default_width=960, default_height=720)
@@ -219,8 +399,15 @@ class Window(Adw.ApplicationWindow):
         tv.add_top_bar(Adw.HeaderBar())
         status = Adw.StatusPage(icon_name="system-search-symbolic", title=_("Checking your computer…"),
                                 description=_("This takes a few seconds."))
-        status.set_child(Adw.Spinner(height_request=32))
+        bar = Gtk.ProgressBar(show_text=True, width_request=320, halign=Gtk.Align.CENTER)
+        status.set_child(bar)
         tv.set_content(status)
+        total = sum(len(r.checks) for r in core.RECIPES)
+
+        def step(done, title):
+            bar.set_fraction(done / total)
+            bar.set_text(_("Checking: {}").format(title))
+            return False
         self.nav.push(Adw.NavigationPage(title=_("Check everything"), child=tv, tag="all"))
 
         def done(out):
@@ -240,7 +427,14 @@ class Window(Adw.ApplicationWindow):
                 page.add(grp)
             tv.set_content(page)
             return False
-        threading.Thread(target=lambda: GLib.idle_add(done, problems()), daemon=True).start()
+        def work():
+            out, base = [], 0
+            for r in core.RECIPES:
+                res = r.run(lambda i, n, r=r, b=base: GLib.idle_add(step, b + i, r.title))
+                base += len(r.checks)
+                out.append((r, [x for x in res if x.status in (core.FAIL, core.WARN)]))
+            GLib.idle_add(done, out)
+        threading.Thread(target=work, daemon=True).start()
 
     def summary(self, n):
         g = Adw.PreferencesGroup()
@@ -267,10 +461,17 @@ class Window(Adw.ApplicationWindow):
         spin = Adw.PreferencesGroup()
         row = Adw.ActionRow(title=_("Checking your computer…"))
         row.add_prefix(Adw.Spinner())
+        bar = Gtk.ProgressBar(valign=Gtk.Align.CENTER, width_request=160)
+        row.add_suffix(bar)
         spin.add(row)
         page.add(spin)
         page._groups = [spin]
-        threading.Thread(target=lambda: GLib.idle_add(self.show, r, page, r.run()), daemon=True).start()
+
+        def step(i, n):
+            bar.set_fraction((i + 1) / n)
+            return False
+        threading.Thread(target=lambda: GLib.idle_add(
+            self.show, r, page, r.run(lambda i, n: GLib.idle_add(step, i, n))), daemon=True).start()
 
     def show(self, r, page, results):
         for g in page._groups:
@@ -304,6 +505,11 @@ class Window(Adw.ApplicationWindow):
 
     # ---------- running a fix ----------
     def do_fix(self, btn, fix, r, page):
+        if fix.action == "bios":
+            dlg = BiosWizard(self)
+            dlg.connect("closed", lambda *_a: self.refresh(r, page))
+            dlg.present(self)
+            return
         if not fix.confirm:      # harmless: open a website or an app
             threading.Thread(target=core.run_fix, args=(fix,), daemon=True).start()
             return

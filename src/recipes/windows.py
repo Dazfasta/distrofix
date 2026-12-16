@@ -67,9 +67,12 @@ def windows_programs():
         fix = Fix(_("Install {}").format(linux.split(" /")[0]), ["flatpak", "install", "-y", "--user", "flathub", fid],
                   explain=_("Installs from Flathub, the Linux app store.")) if have_fp else None
         res.append(Result(INFO, _("Instead of {}: {}").format(win, linux), "", fix))
-    res.append(Result(INFO, _("Need a program that only exists for Windows?"),
-                      _("Many run with Bottles or Wine. Check first at appdb.winehq.org."),
-                      Fix(_("Search"), ["xdg-open", "https://appdb.winehq.org/"], confirm=False)))
+    if have_fp and "com.usebottles.bottles" not in installed:
+        res.append(Result(INFO, _("Need a program that only exists for Windows?"),
+                          _("Bottles runs many Windows programs – just pick the .exe."),
+                          Fix(_("Install Bottles"), ["flatpak", "install", "-y", "--user", "flathub",
+                                                     "com.usebottles.bottles"],
+                              explain=_("Installs from Flathub, the Linux app store."))))
     return res
 
 
@@ -117,8 +120,7 @@ def anticheat():
         return Result(OK, _("None of your Steam games is blocked by anti-cheat"))
     return Result(WARN, _("Won't work on Linux (anti-cheat): {}").format(", ".join(blocked)),
                   _("The game's anti-cheat blocks Linux. This can't be fixed on your side – only the "
-                    "game's makers can allow it."),
-                  Fix(_("Read more"), ["xdg-open", "https://areweanticheatyet.com/"], confirm=False))
+                    "game's makers can allow it."))
 
 
 recipe(Recipe("windows", "computer-symbolic", _("Coming from Windows"),

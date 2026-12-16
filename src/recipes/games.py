@@ -66,8 +66,6 @@ def steam_quick_exits():
     for name, (n, appid, dur) in quick.items():
         detail = _("Closed after {:.0f} seconds – it probably crashed while starting. "
                    "Try another Proton version: right-click the game → Properties → Compatibility.").format(dur)
-        if int(appid) not in (0, 480) and int(appid) < 2 ** 31:
-            detail += "\n" + _("What works for others: https://www.protondb.com/app/{}").format(appid)
         res.append(Result(FAIL, _("{} crashed at start ({}×)").format(name, n), detail))
     return res
 
@@ -163,13 +161,12 @@ def file_limit():
 def gamemode():
     if have("gamemoded"):
         return Result(OK, _("GameMode is installed"))
-    pk = {"arch": ["gamemode", "lib32-gamemode"], "debian": ["gamemode"], "fedora": ["gamemode"]}.get(distro())
-    inst = {"arch": ["pacman", "-S", "--needed", "--noconfirm"], "debian": ["apt-get", "install", "-y"],
-            "fedora": ["dnf", "install", "-y"]}.get(distro())
+    from core import install_cmd
+    cmd = install_cmd(["gamemode", "lib32-gamemode"] if distro() == "arch" else ["gamemode"])
     return Result(INFO, _("GameMode isn't installed"),
                   _("GameMode gives games full CPU power while they run."),
-                  Fix(_("Install"), inst + pk, root=True,
-                      explain=_("Installs GameMode from the official repositories.")) if pk and inst else None)
+                  Fix(_("Install"), cmd, root=True,
+                      explain=_("Installs GameMode from the official repositories.")) if cmd else None)
 
 
 recipe(Recipe("games", "applications-games-symbolic", _("Game won't start"),

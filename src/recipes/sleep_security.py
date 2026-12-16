@@ -59,28 +59,37 @@ def firewall():
 
 
 def updates():
+    from core import update_cmd, immutable
     fam = distro()
-    if fam == "arch" and have("checkupdates"):
+    n = 0
+    if immutable():
+        if not have("rpm-ostree"):
+            return None   # SteamOS updates itself from its own settings
+        code, out = sh(["rpm-ostree", "upgrade", "--check"], timeout=120)
+        n = 1 if code == 0 and "AvailableUpdate" in out else 0
+    elif fam == "arch" and have("checkupdates"):
         code, out = sh(["checkupdates"], timeout=90)
         n = len(out.splitlines()) if code == 0 else 0
-        upd = ["pacman", "-Syu", "--noconfirm"]
     elif fam == "debian":
         _c, out = sh(["apt", "list", "--upgradable"], timeout=60)
         n = max(0, len(out.splitlines()) - 1)
-        upd = ["sh", "-c", "apt-get update && apt-get -y upgrade"]
     elif fam == "fedora":
         code, out = sh(["dnf", "-q", "check-update"], timeout=120)
         n = len([l for l in out.splitlines() if l.strip()]) if code == 100 else 0
-        upd = ["dnf", "-y", "upgrade"]
+    elif fam == "suse":
+        _c, out = sh(["zypper", "--non-interactive", "-q", "list-updates"], timeout=120)
+        n = len([l for l in out.splitlines() if l.startswith("v ")])
     else:
         return None
     if not n:
         return Result(OK, _("System is up to date"))
+    cmd = update_cmd()
     return Result(WARN if n < 50 else FAIL, _("{} update(s) waiting").format(n),
                   _("Updates fix security holes and bugs."),
-                  Fix(_("Update now"), upd, root=True,
+                  Fix(_("Update now"), cmd, root=True,
                       explain=_("Installs all updates. It can take a few minutes – don't turn off the "
-                                "computer. Restart afterwards if the kernel or drivers were updated.")))
+                                "computer. Restart afterwards if the kernel or drivers were updated."))
+                  if cmd else None)
 
 
 def snapshots():
@@ -88,9 +97,11 @@ def snapshots():
     tools = [t for t in ("timeshift", "snapper") if have(t)]
     if tools:
         return Result(OK, _("System snapshots are available ({})").format(tools[0]))
-    pk = "timeshift"
-    inst = {"arch": ["pacman", "-S", "--needed", "--noconfirm", pk], "debian": ["apt-get", "install", "-y", pk],
-            "fedora": ["dnf", "install", "-y", pk]}.get(distro())
+    from core import install_cmd, immutable
+    if immutable():
+        return Result(OK, _("Your system keeps the previous version automatically"),
+                      _("You can pick it in the boot menu if an update breaks something."))
+    inst = install_cmd(["timeshift"])
     return Result(WARN, _("No system snapshots"),
                   _("Snapshots let you roll the whole system back if an update breaks it. "
                     "Timeshift is the easiest.") + (" " + _("Your disk (btrfs) supports instant snapshots.")

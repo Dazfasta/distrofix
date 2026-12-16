@@ -273,3 +273,28 @@ T.update({
         "En gång om dagen kollar appen datorn i tysthet och skickar en notis bara om något är fel.",
     "Check every day": "Kolla varje dag", "Fixes common Linux problems with one click.": "Fixar vanliga Linux-problem med ett klick.",
 })
+T.update({
+    "Automatic BIOS updates for {} aren't supported yet.": "Automatiska BIOS-uppdateringar för {} stöds inte än.",
+    "BIOS is up to date ({})": "BIOS är uppdaterat ({})", "BIOS {} → {}": "BIOS {} → {}",
+    "Bottles runs many Windows programs – just pick the .exe.": "Bottles kör många Windows-program – välj bara .exe-filen.",
+    "Checked with {} just now.": "Kollat hos {} nyss.", "Checking: {}": "Kollar: {}", "Copying…": "Kopierar…",
+    "Couldn't check for a new BIOS (no internet?)": "Kunde inte kolla efter nytt BIOS (inget internet?)",
+    "Done ✓": "Klart ✓", "Download": "Ladda ner", "Downloaded and verified ✓": "Nedladdat och kontrollerat ✓",
+    "Downloading… {}": "Laddar ner… {}", "Erase and use": "Radera och använd", "Erase {}?": "Radera {}?",
+    "Everything on this USB stick ({}) will be deleted so the BIOS can read it.": "Allt på USB-stickan ({}) raderas så att BIOS kan läsa den.",
+    "Failed: {}": "Misslyckades: {}", "Format and use": "Formatera och använd", "Formatting…": "Formaterar…",
+    "I'll do it later": "Jag gör det senare", "Install Bottles": "Installera Bottles",
+    "Leave the USB stick in. Press the button – the computer restarts straight into the BIOS. There: Tool → EZ Flash → pick {}.\n\nDon't turn the computer off while it flashes (about 3 minutes).":
+        "Låt USB-stickan sitta kvar. Tryck på knappen – datorn startar om direkt in i BIOS. Där: Tool → EZ Flash → välj {}.\n\nStäng inte av datorn medan den uppdaterar (cirka 3 minuter).",
+    "New BIOS available: {} → {}": "Nytt BIOS finns: {} → {}", "Plug in a USB stick": "Sätt i en USB-sticka",
+    "Ready to download {}": "Redo att ladda ner {}", "Ready to install": "Redo att installera", "Released {}.": "Släppt {}.",
+    "Restart into BIOS": "Starta om till BIOS", "Restart now?": "Starta om nu?",
+    "Save your work first. Open programs will close.": "Spara ditt arbete först. Öppna program stängs.",
+    "The BIOS file goes on a USB stick. Any small stick works.": "BIOS-filen läggs på en USB-sticka. Vilken liten sticka som helst fungerar.",
+    "Try again": "Försök igen", "USB stick": "USB-sticka", "Update BIOS": "Uppdatera BIOS", "Use this": "Använd den här",
+    "Waiting for a USB stick…": "Väntar på en USB-sticka…",
+    "You can pick it in the boot menu if an update breaks something.": "Du kan välja den i startmenyn om en uppdatering förstör något.",
+    "Your system keeps the previous version automatically": "Systemet sparar förra versionen automatiskt",
+    "{}: firmware {} – no known problems": "{}: firmware {} – inga kända problem",
+    "not formatted": "inte formaterad",
+})

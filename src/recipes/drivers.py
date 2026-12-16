@@ -3,21 +3,14 @@ firmware updates for the hardware itself (BIOS, SSD, mouse, dock … via fwupd/L
 
 Everything is installed from the distro's own repositories – never random websites."""
 import glob, json, os, re, time
-from core import (Recipe, Result, Fix, OK, WARN, FAIL, INFO, recipe, sh, have, distro, read)
+from core import (Recipe, Result, Fix, OK, WARN, FAIL, INFO, recipe, sh, have, distro, read, install_cmd)
 from i18n import _
 
-# How to install packages on each distro family
-INSTALL = {"arch": ["pacman", "-S", "--needed", "--noconfirm"],
-           "debian": ["apt-get", "install", "-y"],
-           "fedora": ["dnf", "install", "-y"],
-           "suse": ["zypper", "--non-interactive", "install"]}
-
-
 def install_fix(label, pkgs, explain):
-    fam = distro()
-    if fam not in INSTALL:
+    cmd = install_cmd(pkgs)
+    if not cmd:
         return None
-    return Fix(label, INSTALL[fam] + pkgs, root=True,
+    return Fix(label, cmd, root=True,
                explain=explain + "\n\n" + _("Installed from your distro's official repositories."))
 
 
@@ -146,12 +139,8 @@ def firmware_updates():
 KNOWN_BAD = [("Samsung SSD 980 PRO", "5B2QGXA7"), ("Samsung SSD 990 PRO", "1B2QJXD7")]
 
 
-def _support(q):
-    from urllib.parse import quote
-    return "https://duckduckgo.com/?q=" + quote(q + " firmware update")
-
-
 def manual_firmware():
+    import bios
     res = []
     for d in sorted(glob.glob("/sys/class/nvme/nvme*")):
         model, fw = read(f"{d}/model").strip(), read(f"{d}/firmware_rev").strip()
@@ -161,24 +150,26 @@ def manual_firmware():
         if bad:
             res.append(Result(FAIL, _("{} has dangerous firmware ({})").format(model, fw),
                               _("This version is known to wear out or break the drive. Update to {} or "
-                                "newer with the manufacturer's tool now, and back up first.").format(bad)
-                              , Fix(_("Find update"), ["xdg-open", _support(model)])))
+                                "newer with the manufacturer's tool now, and back up first.").format(bad)))
         else:
-            res.append(Result(INFO, _("{}: firmware {}").format(model, fw),
-                              _("Not covered by LVFS – updates come from the manufacturer."),
-                              Fix(_("Find update"), ["xdg-open", _support(model)])))
-    vendor, board = read("/sys/class/dmi/id/board_vendor"), read("/sys/class/dmi/id/board_name")
-    bios, date = read("/sys/class/dmi/id/bios_version"), read("/sys/class/dmi/id/bios_date")
-    if board:
-        try:
-            m, dd, y = (int(x) for x in date.split("/"))
-            old = (time.time() - time.mktime((y, m, dd, 0, 0, 0, 0, 0, -1))) > 2 * 365 * 86400
-        except ValueError:
-            old = False
-        res.append(Result(WARN if old else INFO, _("BIOS {} ({})").format(bios, date),
-                          (_("Your BIOS is over two years old. Newer versions fix bugs and security holes.") + " "
-                           if old else "") + f"{vendor} {board}",
-                          Fix(_("Find update"), ["xdg-open", _support(f"{vendor} {board} BIOS")])))
+            res.append(Result(OK, _("{}: firmware {} – no known problems").format(model, fw)))
+    b = bios.board()
+    if not b["name"]:
+        return res
+    if bios.supported():
+        info = bios.fetch_latest()
+        if info is None:
+            res.append(Result(INFO, _("Couldn't check for a new BIOS (no internet?)"), f"{b['vendor']} {b['name']}"))
+        elif bios.newer(info):
+            res.append(Result(WARN, _("New BIOS available: {} → {}").format(b["version"], info["version"]),
+                              _("Released {}.").format(info["date"]) + "\n" + info["notes"],
+                              Fix(_("Update BIOS"), [], action="bios")))
+        else:
+            res.append(Result(OK, _("BIOS is up to date ({})").format(b["version"]),
+                              _("Checked with {} just now.").format("ASUS")))
+    else:
+        res.append(Result(INFO, _("BIOS {} ({})").format(b["version"], b["date"]),
+                          _("Automatic BIOS updates for {} aren't supported yet.").format(b["vendor"])))
     return res
 
 
