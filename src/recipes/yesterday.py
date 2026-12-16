@@ -5,7 +5,7 @@ things (kernel, graphics, sound, desktop …) and offers to go back to the previ
 version from the local package cache."""
 import glob, os, re, time
 from datetime import datetime, timedelta
-from core import Recipe, Result, Fix, OK, WARN, FAIL, INFO, recipe, sh, read, distro
+from core import Recipe, Result, Fix, OK, WARN, FAIL, INFO, recipe, sh, read, distro, have
 from i18n import _
 
 DAYS = 4
@@ -65,43 +65,20 @@ def _debian_history(since):
     return ev
 
 
-def _suse_history(since):
+def _rpm_history(since):
+    """rpm keeps the install time of every package – readable without admin rights."""
+    code, out = sh(["rpm", "-qa", "--qf", "%{INSTALLTIME} %{NAME} %{VERSION}-%{RELEASE}\\n"], timeout=60)
+    if code:
+        return []
     ev = []
-    for line in read("/var/log/zypp/history").splitlines():
-        f = line.split("|")
-        if len(f) < 4 or f[1] not in ("install", "remove"):
-            continue
+    for line in out.splitlines():
         try:
-            when = datetime.strptime(f[0], "%Y-%m-%d %H:%M:%S")
+            t, name, ver = line.split(" ", 2)
+            t = int(t)
         except ValueError:
             continue
-        if when.timestamp() >= since:
-            ev.append({"when": when, "action": "installed" if f[1] == "install" else "removed",
-                       "name": f[2], "old": "", "new": f[3]})
-    return ev
-
-
-def _fedora_history(since):
-    ev, pat = [], re.compile(r"^(\S+) \w+ (Upgrade|Upgraded|Install|Erase|Downgrade): (.+)-([^-]+-[^-]+)\.\w+$")
-    olds = {}
-    for logf in ("/var/log/dnf.rpm.log",):
-        for line in read(logf).splitlines():
-            m = pat.match(line)
-            if not m:
-                continue
-            try:
-                when = datetime.fromisoformat(m.group(1))
-            except ValueError:
-                continue
-            kind, name, ver = m.group(2), m.group(3), m.group(4)
-            if kind == "Upgraded":
-                olds[name] = ver
-                continue
-            if when.timestamp() < since:
-                continue
-            action = {"Upgrade": "upgraded", "Install": "installed", "Erase": "removed",
-                      "Downgrade": "downgraded"}[kind]
-            ev.append({"when": when, "action": action, "name": name, "old": olds.pop(name, ""), "new": ver})
+        if t >= since and not name.startswith("gpg-pubkey"):
+            ev.append({"when": datetime.fromtimestamp(t), "action": "upgraded", "name": name, "old": "", "new": ver})
     return ev
 
 
@@ -112,10 +89,8 @@ def history(days=DAYS):
         return _arch_history(since)
     if fam == "debian":
         return _debian_history(since)
-    if fam == "fedora":
-        return _fedora_history(since)
-    if fam == "suse":
-        return _suse_history(since)
+    if fam in ("fedora", "suse") or have("rpm") and not have("pacman") and not have("dpkg"):
+        return _rpm_history(since)
     return None
 
 
@@ -131,7 +106,15 @@ def _cached(name, ver):
 def undo_fix(e, events):
     """Fix that goes back to the previous version of e (and its partner packages)."""
     fam = distro()
-    if e["action"] != "upgraded" or not e["old"]:
+    if e["action"] != "upgraded":
+        return None
+    if fam == "fedora" and not e["old"]:
+        # rpm doesn't remember the old version – dnf picks the previous one from the repos
+        return Fix(_("Go back"), ["dnf", "downgrade", "-y", e["name"]], root=True,
+                   explain=_("Installs the previous version of {}.").format(e["name"]) + "\n\n" +
+                   _("The next system update will install the new version again, so wait with "
+                     "updating until the problem is fixed."))
+    if not e["old"]:
         return None
     minute = e["when"].replace(second=0, microsecond=0)
     group = [x for x in events if x["action"] == "upgraded" and family(x["name"]) == family(e["name"])
@@ -163,6 +146,9 @@ def boot_time():
 
 def kernel_modules():
     """After a kernel update without restart, new USB devices/drivers can't load."""
+    from core import in_container
+    if in_container():
+        return None
     rel = os.uname().release
     if os.path.isdir(f"/usr/lib/modules/{rel}") or os.path.isdir(f"/lib/modules/{rel}"):
         return None
@@ -174,6 +160,9 @@ def kernel_modules():
 
 
 def pending_reboot():
+    from core import in_container
+    if in_container():
+        return None
     ev = history(days=30) or []
     boot = boot_time()
     late = sorted({e["name"] for e in ev if e["when"].timestamp() > boot and NEEDS_REBOOT.match(e["name"])})
@@ -193,7 +182,8 @@ def recent_changes():
         return Result(OK, _("Nothing was updated in the last {} days").format(DAYS),
                       _("So an update probably isn't the cause."))
     res = []
-    imp = [e for e in ev if IMPORTANT.match(e["name"]) and not e["name"].endswith("-headers")]
+    imp = [e for e in ev if IMPORTANT.match(e["name"]) and not e["name"].endswith("-headers")
+           and (e["action"] != "installed" or NEEDS_REBOOT.match(e["name"]))]
     shown = set()
     for e in sorted(imp, key=lambda x: x["when"], reverse=True):
         key = (family(e["name"]), e["when"].replace(second=0, microsecond=0))
@@ -201,7 +191,9 @@ def recent_changes():
             continue
         shown.add(key)
         when = e["when"].strftime("%a %d %b %H:%M")
-        if e["action"] == "upgraded":
+        if e["action"] == "upgraded" and not e["old"]:
+            title = _("{} updated to {}").format(e["name"], e["new"])
+        elif e["action"] == "upgraded":
             title = _("{} updated: {} → {}").format(e["name"], e["old"], e["new"])
         elif e["action"] == "installed":
             title = _("{} installed ({})").format(e["name"], e["new"])

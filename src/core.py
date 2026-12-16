@@ -99,6 +99,10 @@ def distro():
     return "unknown"
 
 
+def in_container():
+    return os.path.exists("/run/.containerenv") or os.path.exists("/.dockerenv")
+
+
 def immutable():
     """Bazzite, SteamOS, Silverblue, Kinoite … – the system part is read-only."""
     return os.path.exists("/run/ostree-booted") or read("/etc/os-release").find("ID=steamos") >= 0
