@@ -20,7 +20,7 @@ def nvidia_sleep():
     # New drivers (575+) handle sleep through the kernel by themselves
     if (notifiers and notifiers.group(1) == "1") or (preserve and preserve.group(1) in "12" and not off):
         return Result(OK, _("NVIDIA is set up for sleep"))
-    cmd = ("echo 'options nvidia NVreg_PreserveVideoMemoryAllocations=1' > /etc/modprobe.d/fixapp-nvidia-sleep.conf"
+    cmd = ("echo 'options nvidia NVreg_PreserveVideoMemoryAllocations=1' > /etc/modprobe.d/distrofix-nvidia-sleep.conf"
            f" && systemctl enable {' '.join(s + '.service' for s in svcs)}"
            f" && {INITRAMFS.get(distro(), 'true')}")
     return Result(FAIL, _("NVIDIA isn't set up for sleep"),

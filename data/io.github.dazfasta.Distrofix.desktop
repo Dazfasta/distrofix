@@ -1,9 +1,9 @@
 [Desktop Entry]
 Type=Application
-Name=FixApp
+Name=Distrofix
 Comment=Fix common Linux problems with one click
-Exec=python3 -I /home/admin/Projects/fixapp/src/app.py
-Icon=io.github.dazfasta.FixApp
+Exec=python3 -I /home/admin/Projects/distrofix/src/app.py
+Icon=io.github.dazfasta.Distrofix
 Categories=System;Settings;Utility;
 Keywords=fix;repair;troubleshoot;sound;driver;firmware;game;
-StartupWMClass=io.github.dazfasta.FixApp
+StartupWMClass=io.github.dazfasta.Distrofix

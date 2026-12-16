@@ -7,7 +7,7 @@ copy_to_usb(path, part) / format_fat32(part)"""
 import hashlib, json, os, re, shutil, time, urllib.parse, urllib.request, zipfile
 from core import read, sh
 
-CACHE = os.path.expanduser("~/.cache/fixapp")
+CACHE = os.path.expanduser("~/.cache/distrofix")
 UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64)"}
 
 

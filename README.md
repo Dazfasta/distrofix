@@ -1,4 +1,4 @@
-# FixApp (working title)
+# Distrofix
 
 A fix-it app for Linux beginners. Pick what's wrong ("No sound", "Controller",
 "Computer is slow") – the app checks your computer, explains the problem in plain

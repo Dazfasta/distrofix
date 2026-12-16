@@ -9,14 +9,14 @@ _table = {}
 
 def set_language(code=None):
     global _table
-    if not code and not os.environ.get("FIXAPP_LANG"):
+    if not code and not os.environ.get("DISTROFIX_LANG"):
         try:
             import settings
             pick = settings.load().get("language")
             code = None if pick in (None, "system") else pick
         except Exception:
             code = None
-    code = (code or os.environ.get("FIXAPP_LANG") or locale.getlocale()[0] or "en")[:2].lower()
+    code = (code or os.environ.get("DISTROFIX_LANG") or locale.getlocale()[0] or "en")[:2].lower()
     try:
         _table = importlib.import_module(f"locale_{code}").T
     except ImportError:

@@ -13,8 +13,8 @@ import core
 import recipes  # noqa: F401
 import settings
 
-APP_ID = "io.github.dazfasta.FixApp"
-APP_NAME = "FixApp"          # working title – rename later
+APP_ID = "io.github.dazfasta.Distrofix"
+APP_NAME = "Distrofix"
 VERSION = "0.1.0"
 HERE = os.path.dirname(os.path.abspath(__file__))
 ICONS = {core.OK: "object-select-symbolic", core.WARN: "dialog-warning-symbolic",

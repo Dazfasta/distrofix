@@ -10,7 +10,7 @@ from i18n import _
 STEAM = next((p for p in (os.path.expanduser("~/.local/share/Steam"), os.path.expanduser("~/.steam/steam"),
                           os.path.expanduser("~/.var/app/com.valvesoftware.Steam/data/Steam"))
               if os.path.isdir(p)), None)
-SYSCTL_FILE = "/etc/sysctl.d/80-fixapp-games.conf"
+SYSCTL_FILE = "/etc/sysctl.d/80-distrofix-games.conf"
 
 
 def sysctl_fix(label, key, value, explain):
@@ -232,7 +232,7 @@ def anticheat_ready():
     return res
 
 
-CACHE = os.path.expanduser("~/.cache/fixapp/anticheat.json")
+CACHE = os.path.expanduser("~/.cache/distrofix/anticheat.json")
 URL = "https://raw.githubusercontent.com/AreWeAntiCheatYet/AreWeAntiCheatYet/master/games.json"
 
 
