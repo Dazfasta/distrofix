@@ -326,7 +326,10 @@ class BiosWizard(Adw.Dialog):
 
 class Window(Adw.ApplicationWindow):
     def __init__(self, app):
-        super().__init__(application=app, title=APP_NAME, default_width=960, default_height=720)
+        st = settings.load()
+        super().__init__(application=app, title=APP_NAME, default_width=st["width"],
+                         default_height=st["height"], maximized=st["maximized"])
+        self.connect("close-request", self.save_size)
         self.toast = Adw.ToastOverlay()
         self.nav = Adw.NavigationView()
         self.toast.set_child(self.nav)
@@ -441,6 +444,15 @@ class Window(Adw.ApplicationWindow):
         g.add(Adw.Banner(title=_("Found {} problem(s)").format(n) + " – " +
                          _("press a button to fix it. Nothing changes until you do."), revealed=True))
         return g
+
+    def save_size(self, *_a):
+        """Open the window at the same size next time."""
+        st = settings.load()
+        st["maximized"] = self.is_maximized()
+        if not st["maximized"]:
+            st["width"], st["height"] = self.get_default_size()
+        settings.save(st)
+        return False
 
     # ---------- one problem ----------
     def open_recipe(self, r):

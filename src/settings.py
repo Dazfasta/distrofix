@@ -5,7 +5,8 @@ CONF = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.
 FILE = os.path.join(CONF, "settings.json")
 UNIT_DIR = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"), "systemd", "user")
 UNIT = "fixapp-check"
-DEFAULTS = {"theme": "system", "language": "system", "background": False}
+DEFAULTS = {"theme": "system", "language": "system", "background": False,
+            "width": 960, "height": 720, "maximized": False}
 
 
 def load():
