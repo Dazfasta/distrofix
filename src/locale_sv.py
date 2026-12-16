@@ -259,3 +259,17 @@ T.update({
     "{} has dangerous firmware ({})": "{} har farlig firmware ({})", "{} is locked by Windows": "{} är låst av Windows",
     "{} update(s) waiting": "{} uppdatering(ar) väntar", "{}: firmware {}": "{}: firmware {}",
 })
+T.update({
+    "{} problem(s) found": "{} problem hittades", "Open {} to fix them.": "Öppna {} för att fixa dem.",
+    "Starting…": "Startar…", "Details": "Detaljer", "Close": "Stäng", "Done": "Klart", "Failed": "Misslyckades",
+    "Finished.": "Färdigt.", "Settings": "Inställningar", "About {}": "Om {}", "Menu": "Meny",
+    "This takes a few seconds.": "Det tar några sekunder.",
+    "press a button to fix it. Nothing changes until you do.": "tryck på en knapp för att fixa. Inget ändras förrän du gör det.",
+    "Fixed": "Fixat", "General": "Allmänt", "Appearance": "Utseende", "Follow system": "Följ systemet",
+    "Light": "Ljust", "Dark": "Mörkt", "Style": "Stil", "Language": "Språk",
+    "Restart the app to change language": "Starta om appen för att byta språk", "Restart": "Starta om",
+    "Background check": "Bakgrundskoll",
+    "Once a day the app checks your computer quietly and sends a notification only if something is wrong.":
+        "En gång om dagen kollar appen datorn i tysthet och skickar en notis bara om något är fel.",
+    "Check every day": "Kolla varje dag", "Fixes common Linux problems with one click.": "Fixar vanliga Linux-problem med ett klick.",
+})

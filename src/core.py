@@ -5,7 +5,7 @@ A *recipe* is one problem a beginner can pick ("No sound").  It is a list of
 a plain-language explanation and, if we know how, a Fix (a button).
 
 Recipes never change anything on their own – only when the user presses Fix."""
-import os, shutil, subprocess
+import os, re, shutil, subprocess
 from dataclasses import dataclass, field
 from i18n import _
 
@@ -105,6 +105,54 @@ def run_fix(fix):
         cmd = ["pkexec"] + cmd
     code, out = sh(cmd, timeout=600)
     return code == 0, out
+
+
+PROGRESS = [re.compile(r"(\d{1,3})(?:[.,]\d+)?\s?%"),              # 42%  /  42.5 %
+            re.compile(r"\((\d+)/(\d+)\)")]                          # (3/12) – pacman
+
+
+def run_fix_stream(fix, on_update):
+    """Run a Fix and report progress: on_update(fraction or None, last_line).
+    Returns (ok, full_output)."""
+    cmd = list(fix.cmd)
+    if fix.root and os.geteuid() != 0:
+        if not have("pkexec"):
+            return False, _("pkexec is missing, so admin fixes can't run.")
+        cmd = ["pkexec"] + cmd
+    try:
+        p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                             env={**os.environ, "LC_ALL": "C", "COLUMNS": "100"})
+    except OSError as e:
+        return False, str(e)
+    log, buf, step = [], b"", None
+    while True:
+        ch = p.stdout.read(1)
+        if not ch:
+            break
+        if ch in (b"\n", b"\r"):
+            line = buf.decode(errors="replace").strip()
+            buf = b""
+            if not line:
+                continue
+            if ch == b"\n":
+                log.append(line)
+            frac = None
+            m = PROGRESS[1].search(line)
+            if m and int(m.group(2)):
+                # pacman: (3/12) package … 45%  → overall progress across packages
+                done, total = int(m.group(1)), int(m.group(2))
+                pm = PROGRESS[0].search(line)
+                part = int(pm.group(1)) / 100 if pm else 0
+                frac = min(1, (done - 1 + part) / total)
+            else:
+                m = PROGRESS[0].search(line)
+                if m:
+                    frac = min(1, int(m.group(1)) / 100)
+            on_update(frac, re.sub(r"[#=\-]{4,}|\[.*?\]", "", line).strip()[:90])
+        else:
+            buf += ch
+    p.wait()
+    return p.returncode == 0, "\n".join(log)
 
 
 def human(nbytes):
