@@ -299,3 +299,4 @@ T.update({
 })
 T["Windows drive and programs"] = "Windows-disk och program"
 T.update({"Other speakers / headphones": "Andra högtalare / hörlurar", "Other microphone": "Annan mikrofon"})
+T.update({"{} updated to {}": "{} uppdaterades till {}", "Installs the previous version of {}.": "Installerar förra versionen av {}."})
