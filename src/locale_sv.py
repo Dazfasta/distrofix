@@ -250,7 +250,6 @@ T.update({
     "Wi-Fi, Bluetooth, printer": "Wi-Fi, Bluetooth, skrivare",
     "Windows 'Fast Startup' leaves the drive half-closed, so Linux only opens it read-only. Best fix: in Windows, turn off Fast Startup (Control Panel → Power Options) and shut down normally. Quick fix: clear the flag here.": "Windows 'Snabbstart' lämnar disken halvstängd, så Linux öppnar den bara skrivskyddad. Bästa fixen: stäng av Snabbstart i Windows (Kontrollpanelen → Energialternativ) och stäng av normalt. Snabbfix: rensa flaggan här.",
     "Windows drive {} ({}) isn't open": "Windows-disken {} ({}) är inte öppnad", "Windows drive {} is open at {}": "Windows-disken {} är öppnad i {}",
-    "Windows drive, programs, anti-cheat": "Windows-disk, program, anti-cheat",
     "Without this, the screen often stays black or glitchy after waking up.": "Utan detta blir skärmen ofta svart eller konstig efter vila.",
     "Won't work on Linux (anti-cheat): {}": "Fungerar inte på Linux (anti-cheat): {}", "You need to log in to this network": "Du måste logga in på det här nätverket",
     "Your BIOS is in Setup Mode, so new keys can be added.": "Ditt BIOS är i Setup Mode, så nya nycklar kan läggas till.",
@@ -298,3 +297,4 @@ T.update({
     "{}: firmware {} – no known problems": "{}: firmware {} – inga kända problem",
     "not formatted": "inte formaterad",
 })
+T["Windows drive and programs"] = "Windows-disk och program"

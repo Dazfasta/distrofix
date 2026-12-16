@@ -1,6 +1,6 @@
-"""Coming from Windows: the Windows drive, Windows programs and anti-cheat games."""
-import json, os, re, time, urllib.request
-from core import Recipe, Result, Fix, OK, WARN, FAIL, INFO, recipe, sh, have, read, human
+"""Coming from Windows: the Windows drive and Windows programs."""
+import json, os, re
+from core import Recipe, Result, Fix, OK, FAIL, INFO, recipe, sh, have, human
 from i18n import _
 
 # ---------- the Windows drive (NTFS) ----------
@@ -78,53 +78,7 @@ def windows_programs():
 
 # ---------- anti-cheat ----------
 
-CACHE = os.path.expanduser("~/.cache/fixapp/anticheat.json")
-URL = "https://raw.githubusercontent.com/AreWeAntiCheatYet/AreWeAntiCheatYet/master/games.json"
-
-
-def _anticheat_db():
-    try:
-        if time.time() - os.path.getmtime(CACHE) < 7 * 86400:
-            return json.load(open(CACHE))
-    except (OSError, ValueError):
-        pass
-    try:
-        with urllib.request.urlopen(URL, timeout=10) as r:
-            data = json.loads(r.read())
-        os.makedirs(os.path.dirname(CACHE), exist_ok=True)
-        json.dump(data, open(CACHE, "w"))
-        return data
-    except (OSError, ValueError):
-        return None
-
-
-def anticheat():
-    from recipes.games import STEAM, _steam_libraries
-    if not STEAM:
-        return None
-    names = set()
-    for lib in [STEAM] + _steam_libraries():
-        for acf in os.listdir(os.path.join(lib, "steamapps")) if os.path.isdir(os.path.join(lib, "steamapps")) else []:
-            if acf.startswith("appmanifest_"):
-                m = re.search(r'"name"\s+"([^"]+)"', read(os.path.join(lib, "steamapps", acf)))
-                if m:
-                    names.add(m.group(1).lower())
-    if not names:
-        return None
-    db = _anticheat_db()
-    if db is None:
-        return Result(INFO, _("Couldn't check anti-cheat games (no internet)"))
-    blocked = [g["name"] for g in db if g.get("name", "").lower() in names
-               and g.get("status") in ("Denied", "Broken")]
-    if not blocked:
-        return Result(OK, _("None of your Steam games is blocked by anti-cheat"))
-    return Result(WARN, _("Won't work on Linux (anti-cheat): {}").format(", ".join(blocked)),
-                  _("The game's anti-cheat blocks Linux. This can't be fixed on your side – only the "
-                    "game's makers can allow it."))
-
-
 recipe(Recipe("windows", "computer-symbolic", _("Coming from Windows"),
-              _("Windows drive, programs, anti-cheat"),
-              ["windows", "ntfs", "drive", "disk", "photoshop", "office", "program", "exe",
-               "anticheat", "anti-cheat", "valorant", "fortnite", "disk", "program"],
-              [ntfs_drives, anticheat, windows_programs]))
+              _("Windows drive and programs"),
+              ["windows", "ntfs", "drive", "disk", "photoshop", "office", "program", "exe"],
+              [ntfs_drives, windows_programs]))

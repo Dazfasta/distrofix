@@ -2,7 +2,7 @@
 
 Looks at Steam's own log for games that closed right after starting, at crash
 reports from Wine/Proton games, and at the system settings games need."""
-import os, re, time
+import json, os, re, time, urllib.request
 from datetime import datetime
 from core import Recipe, Result, Fix, OK, WARN, FAIL, INFO, recipe, sh, read, have, distro, install_cmd
 from i18n import _
@@ -24,12 +24,22 @@ def sysctl_fix(label, key, value, explain):
 
 # ---------- Steam: games that closed right after starting ----------
 
+def _steam_games():
+    """{appid: name} for every installed Steam game."""
+    out = {}
+    for lib in ([STEAM] + _steam_libraries()) if STEAM else []:
+        d = os.path.join(lib, "steamapps")
+        for f in os.listdir(d) if os.path.isdir(d) else []:
+            m = re.search(r'"name"\s+"([^"]+)"', read(os.path.join(d, f))) if f.startswith("appmanifest_") else None
+            if m:
+                out[f[12:-4]] = m.group(1)
+    return out
+
+
 def _steam_name(appid, cmd):
-    for lib in [STEAM] + _steam_libraries():
-        acf = os.path.join(lib, "steamapps", f"appmanifest_{appid}.acf")
-        m = re.search(r'"name"\s+"([^"]+)"', read(acf))
-        if m:
-            return m.group(1)
+    name = _steam_games().get(str(appid))
+    if name:
+        return name
     exe = re.findall(r'([^/"\']+\.exe)', cmd)
     return exe[-1] if exe else f"AppID {appid}"
 
@@ -221,8 +231,44 @@ def anticheat_ready():
     return res
 
 
+CACHE = os.path.expanduser("~/.cache/fixapp/anticheat.json")
+URL = "https://raw.githubusercontent.com/AreWeAntiCheatYet/AreWeAntiCheatYet/master/games.json"
+
+
+def _anticheat_db():
+    try:
+        if time.time() - os.path.getmtime(CACHE) < 7 * 86400:
+            return json.load(open(CACHE))
+    except (OSError, ValueError):
+        pass
+    try:
+        with urllib.request.urlopen(URL, timeout=10) as r:
+            data = json.loads(r.read())
+        os.makedirs(os.path.dirname(CACHE), exist_ok=True)
+        json.dump(data, open(CACHE, "w"))
+        return data
+    except (OSError, ValueError):
+        return None
+
+
+def blocked_games():
+    names = {n.lower() for n in _steam_games().values()}
+    if not names:
+        return None
+    db = _anticheat_db()
+    if db is None:
+        return Result(INFO, _("Couldn't check anti-cheat games (no internet)"))
+    blocked = [g["name"] for g in db if g.get("name", "").lower() in names
+               and g.get("status") in ("Denied", "Broken")]
+    if not blocked:
+        return Result(OK, _("None of your Steam games is blocked by anti-cheat"))
+    return Result(WARN, _("Won't work on Linux (anti-cheat): {}").format(", ".join(blocked)),
+                  _("The game's anti-cheat blocks Linux. This can't be fixed on your side – only the "
+                    "game's makers can allow it."))
+
+
 recipe(Recipe("anticheat", "security-medium-symbolic", _("Anti-cheat games"),
               _("Fortnite and other EAC games"),
               ["anticheat", "anti-cheat", "eac", "easy anti-cheat", "fortnite", "secure boot", "tpm",
-               "fusk"],
-              [anticheat_ready]))
+               "fusk", "valorant"],
+              [blocked_games, anticheat_ready]))
