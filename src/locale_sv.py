@@ -88,3 +88,45 @@ T = {
     "Delete crash reports": "Ta bort kraschrapporter",
     "Deletes saved crash reports. Nothing else is touched.": "Tar bort sparade kraschrapporter. Inget annat rörs.",
 }
+T.update({
+    "Xbox controllers over Bluetooth need the 'xpadneo' driver for vibration: https://github.com/atar-axis/xpadneo":
+        "Xbox-kontroller via Bluetooth behöver drivrutinen 'xpadneo' för vibration: https://github.com/atar-axis/xpadneo",
+    "/dev/input/{} isn't readable for your user. Usually Steam's udev rules fix this (package 'steam-devices' or 'game-devices-udev').":
+        "/dev/input/{} går inte att läsa för din användare. Oftast löser Steams udev-regler det (paketet 'steam-devices' eller 'game-devices-udev').",
+    # drivers
+    "Drivers & firmware": "Drivrutiner & firmware", "Missing drivers, firmware updates": "Saknade drivrutiner, firmware-uppdateringar",
+    "Installed from your distro's official repositories.": "Installeras från din distros officiella förråd.",
+    "NVIDIA driver is installed ({})": "NVIDIA-drivrutinen är installerad ({})",
+    "Without NVIDIA's driver, games run very slowly and DLSS/ray tracing don't work.":
+        "Utan NVIDIAs drivrutin går spel väldigt segt och DLSS/ray tracing fungerar inte.",
+    "Install NVIDIA driver": "Installera NVIDIA-drivrutin",
+    "For GeForce GTX 16xx / RTX 20 and newer. Restart the computer afterwards.":
+        "För GeForce GTX 16xx / RTX 20 och nyare. Starta om datorn efteråt.",
+    "Ubuntu picks the right driver for your card. Restart afterwards.": "Ubuntu väljer rätt drivrutin för kortet. Starta om efteråt.",
+    "{} is using the basic driver ({})": "{} använder grunddrivrutinen ({})", "none": "ingen",
+    "On Fedora, turn on RPM Fusion in Software → Software Repositories, then install 'akmod-nvidia'.":
+        "På Fedora: slå på RPM Fusion i Programvara → Programvaruförråd och installera 'akmod-nvidia'.",
+    "No driver for: {}": "Ingen drivrutin för: {}", "Install Wi-Fi driver": "Installera Wi-Fi-drivrutin",
+    "Broadcom Wi-Fi needs an extra driver. Restart afterwards.": "Broadcom-Wi-Fi behöver en extra drivrutin. Starta om efteråt.",
+    "Broadcom Wi-Fi cards need an extra driver.": "Broadcom-Wi-Fi-kort behöver en extra drivrutin.",
+    "The card has no driver. Often the firmware is missing – see below.": "Kortet har ingen drivrutin. Ofta saknas firmware – se nedan.",
+    "Network cards have drivers": "Nätverkskorten har drivrutiner",
+    "No missing firmware files": "Inga firmware-filer saknas",
+    "{} firmware file(s) are missing": "{} firmware-fil(er) saknas",
+    "Some hardware (often Wi-Fi, Bluetooth or graphics) can't start without them.":
+        "Viss hårdvara (ofta Wi-Fi, Bluetooth eller grafik) kan inte starta utan dem.",
+    "Install firmware": "Installera firmware", "Installs the firmware package. Restart afterwards.": "Installerar firmware-paketet. Starta om efteråt.",
+    "Firmware updates can't be checked": "Firmware-uppdateringar kan inte kollas",
+    "Install 'fwupd' to get updates for BIOS, SSDs, docks, mice and more.":
+        "Installera 'fwupd' för att få uppdateringar till BIOS, SSD:er, dockor, möss med mera.",
+    "Install fwupd": "Installera fwupd", "Installs the firmware update service.": "Installerar tjänsten för firmware-uppdateringar.",
+    "Firmware is up to date": "Firmware är uppdaterad",
+    "Checked with LVFS, the Linux firmware service used by Dell, Lenovo, HP, Logitech and others.":
+        "Kollat mot LVFS, Linux firmware-tjänst som Dell, Lenovo, HP, Logitech med flera använder.",
+    "Refresh list": "Uppdatera listan", "Open Firmware app": "Öppna Firmware-appen", "Update firmware": "Uppdatera firmware",
+    "Don't turn off the computer or unplug anything while it updates. Some updates finish after a restart.":
+        "Stäng inte av datorn eller dra ur något medan den uppdaterar. Vissa uppdateringar blir klara efter omstart.",
+    "{} firmware update(s) available": "{} firmware-uppdatering(ar) finns",
+})
+T["This card is older than GTX 16xx, so it needs NVIDIA's legacy driver. Search your distro's wiki for \"NVIDIA legacy driver\"."] = \
+    "Kortet är äldre än GTX 16xx och behöver NVIDIAs äldre drivrutin (legacy). Sök på \"NVIDIA legacy driver\" i din distros wiki."
