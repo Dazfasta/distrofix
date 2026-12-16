@@ -16,7 +16,7 @@ def disks():
         used = 100 - free * 100 / total
         name = _("System disk") if mount == "/" else _("Home folder")
         txt = _("{}: {} free of {} ({:.0f}% used)").format(name, human(free), human(total), used)
-        fix = Fix(_("Show what's using space"), ["baobab", mount]) if have("baobab") else None
+        fix = Fix(_("Show what's using space"), ["baobab", mount], confirm=False) if have("baobab") else None
         if used >= 95:
             res.append(Result(FAIL, txt, _("A nearly full disk makes everything slow and "
                                            "can stop updates and games."), fix))

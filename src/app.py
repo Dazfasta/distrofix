@@ -71,17 +71,20 @@ class Window(Adw.ApplicationWindow):
         self.flow.set_filter_func(self.match)
         for r in core.RECIPES:
             self.flow.append(self.card(r))
-        for w in (title, sub, self.search, self.flow):
+        allbtn = Gtk.Button(label=_("Check everything"), halign=Gtk.Align.START,
+                            css_classes=["suggested-action", "pill"])
+        allbtn.connect("clicked", lambda _b: self.open_all())
+        for w in (title, sub, allbtn, self.search, self.flow):
             box.append(w)
         clamp = Adw.Clamp(maximum_size=1000, child=box)
         tv.set_content(Gtk.ScrolledWindow(child=clamp, vexpand=True))
         return Adw.NavigationPage(title=APP_NAME, child=tv)
 
     def card(self, r):
-        btn = Gtk.Button(css_classes=["card"])
-        b = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6,
-                    margin_top=18, margin_bottom=18, margin_start=12, margin_end=12)
-        b.append(Gtk.Image(icon_name=r.icon, pixel_size=40))
+        btn = Gtk.Button(css_classes=["card", "flat"])
+        b = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4,
+                    margin_top=16, margin_bottom=16, margin_start=10, margin_end=10)
+        b.append(Gtk.Image(icon_name=r.icon, pixel_size=32, css_classes=["accent"]))
         b.append(Gtk.Label(label=r.title, css_classes=["heading"], wrap=True))
         b.append(Gtk.Label(label=r.subtitle, css_classes=["caption", "dim-label"], wrap=True,
                            justify=Gtk.Justification.CENTER))
@@ -97,6 +100,38 @@ class Window(Adw.ApplicationWindow):
         r = child.get_child().recipe
         hay = " ".join([r.title, r.subtitle] + r.keywords).lower()
         return any(w in hay for w in q.split() if len(w) > 2)
+
+    # ---------- check everything: only show what's wrong ----------
+    def open_all(self):
+        tv = Adw.ToolbarView()
+        tv.add_top_bar(Adw.HeaderBar())
+        page = Adw.PreferencesPage()
+        tv.set_content(page)
+        self.nav.push(Adw.NavigationPage(title=_("Check everything"), child=tv))
+        page._groups = []
+        page._all = True
+        status = Adw.StatusPage(icon_name="system-search-symbolic", title=_("Checking your computer…"))
+        status.set_child(Adw.Spinner(height_request=32))
+        tv.set_content(status)
+
+        def work():
+            out = [(r, [x for x in r.run() if x.status in (core.FAIL, core.WARN)]) for r in core.RECIPES]
+            GLib.idle_add(done, out)
+
+        def done(out):
+            bad = [(r, xs) for r, xs in out if xs]
+            if not bad:
+                tv.set_content(Adw.StatusPage(icon_name="emblem-ok-symbolic", title=_("Everything looks fine"),
+                                              description=_("No problems found.")))
+                return False
+            tv.set_content(page)
+            for r, xs in bad:
+                grp = Adw.PreferencesGroup(title=r.title)
+                for res in xs:
+                    grp.add(self.row(res, r, page))
+                page.add(grp)
+            return False
+        threading.Thread(target=work, daemon=True).start()
 
     # ---------- result page ----------
     def open_recipe(self, r):
@@ -137,24 +172,30 @@ class Window(Adw.ApplicationWindow):
                 x.fix for x in results) else "")
         order = {core.FAIL: 0, core.WARN: 1, core.INFO: 2, core.OK: 3}
         for res in sorted(results, key=lambda x: order[x.status]):
-            row = Adw.ActionRow(title=GLib.markup_escape_text(res.title),
-                                subtitle=GLib.markup_escape_text(res.detail))
-            row.set_subtitle_lines(0)
-            icon = Gtk.Image(icon_name=ICONS[res.status])
-            icon.add_css_class({core.OK: "success", core.WARN: "warning",
-                                core.FAIL: "error", core.INFO: "dim-label"}[res.status])
-            row.add_prefix(icon)
-            if res.fix:
-                b = Gtk.Button(label=res.fix.label, valign=Gtk.Align.CENTER,
-                               css_classes=["suggested-action" if res.status == core.FAIL else "pill"])
-                b.connect("clicked", self.do_fix, res.fix, r, page)
-                row.add_suffix(b)
-            grp.add(row)
+            grp.add(self.row(res, r, page))
         page.add(grp)
         page._groups = [grp]
         return False
 
+    def row(self, res, r, page):
+        row = Adw.ActionRow(title=GLib.markup_escape_text(res.title),
+                            subtitle=GLib.markup_escape_text(res.detail))
+        row.set_subtitle_lines(0)
+        icon = Gtk.Image(icon_name=ICONS[res.status])
+        icon.add_css_class({core.OK: "success", core.WARN: "warning",
+                            core.FAIL: "error", core.INFO: "dim-label"}[res.status])
+        row.add_prefix(icon)
+        if res.fix:
+            b = Gtk.Button(label=res.fix.label, valign=Gtk.Align.CENTER,
+                           css_classes=["suggested-action", "pill"] if res.status == core.FAIL else ["pill"])
+            b.connect("clicked", self.do_fix, res.fix, r, page)
+            row.add_suffix(b)
+        return row
+
     def do_fix(self, btn, fix, r, page):
+        if not fix.confirm:      # harmless: open a website or an app
+            threading.Thread(target=core.run_fix, args=(fix,), daemon=True).start()
+            return
         cmd = " ".join(fix.cmd)
         body = (fix.explain + "\n\n" if fix.explain else "") + _("Command:") + f"\n{cmd}"
         if fix.root:
@@ -181,7 +222,11 @@ class Window(Adw.ApplicationWindow):
             d = Adw.AlertDialog(heading=_("That didn't work"), body=out[-800:] or _("Unknown error"))
             d.add_response("ok", _("OK"))
             d.present(self)
-        self.run(r, page)
+        if getattr(page, "_all", False):
+            self.nav.pop()
+            self.open_all()
+        else:
+            self.run(r, page)
         return False
 
 

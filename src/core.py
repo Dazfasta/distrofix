@@ -18,6 +18,7 @@ class Fix:
     cmd: list                  # command to run
     root: bool = False         # needs admin rights (runs through pkexec)
     explain: str = ""          # shown before running, in plain words
+    confirm: bool = True       # False = harmless (open a website/app), run without asking
 
 
 @dataclass

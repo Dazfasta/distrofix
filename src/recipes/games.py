@@ -178,3 +178,55 @@ recipe(Recipe("games", "applications-games-symbolic", _("Game won't start"),
                "spel", "startar", "kraschar", "svart"],
               [steam_quick_exits, wine_crashes, vulkan, vulkan32, max_map_count, split_lock,
                file_limit, gamemode]))
+
+
+# ---------- Linux anti-cheat (Easy Anti-Cheat v2, e.g. Fortnite) readiness ----------
+
+def _efi_var(prefix):
+    import glob as g
+    f = next(iter(g.glob(f"/sys/firmware/efi/efivars/{prefix}-*")), None)
+    try:
+        return open(f, "rb").read()[4:] if f else None
+    except OSError:
+        return None
+
+
+def anticheat_ready():
+    if not os.path.isdir("/sys/firmware/efi"):
+        return Result(FAIL, _("The computer starts in old BIOS mode"),
+                      _("Linux anti-cheat needs UEFI mode. This means reinstalling – not something to "
+                        "change lightly."))
+    res = []
+    sb, setup = _efi_var("SecureBoot"), _efi_var("SetupMode")
+    if sb and sb[0] == 1:
+        res.append(Result(OK, _("Secure Boot is on")))
+    else:
+        res.append(Result(FAIL, _("Secure Boot is off"),
+                          _("Turn it on in the BIOS (often under Boot → Secure Boot). Linux must be signed "
+                            "first, or the computer won't start – do this step last.")
+                          + (" " + _("Your BIOS is in Setup Mode, so new keys can be added.")
+                             if setup and setup[0] == 1 else "")))
+    res.append(Result(OK, _("TPM 2.0 chip found")) if os.path.exists("/dev/tpmrm0") else
+               Result(FAIL, _("No TPM 2.0 chip found"),
+                      _("Turn on TPM in the BIOS (Intel: PTT, AMD: fTPM).")))
+    if os.listdir("/sys/class/iommu") if os.path.isdir("/sys/class/iommu") else []:
+        if "iommu=pt" in read("/proc/cmdline"):
+            res.append(Result(FAIL, _("IOMMU is in passthrough mode"),
+                              _("Remove 'iommu=pt' from the kernel options.")))
+        else:
+            res.append(Result(OK, _("IOMMU is on")))
+    else:
+        res.append(Result(FAIL, _("IOMMU is off"),
+                          _("Turn it on in the BIOS (Intel: VT-d, AMD: IOMMU / AMD-Vi).")))
+    lock = read("/sys/kernel/security/lockdown")
+    res.append(Result(OK, _("Kernel lockdown is on")) if "[none]" not in lock and lock else
+               Result(WARN, _("Kernel lockdown is off"),
+                      _("It turns on by itself when Linux starts with Secure Boot.")))
+    return res
+
+
+recipe(Recipe("anticheat", "security-medium-symbolic", _("Anti-cheat games"),
+              _("Fortnite and other EAC games"),
+              ["anticheat", "anti-cheat", "eac", "easy anti-cheat", "fortnite", "secure boot", "tpm",
+               "fusk"],
+              [anticheat_ready]))

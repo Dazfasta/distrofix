@@ -2,8 +2,8 @@
 firmware updates for the hardware itself (BIOS, SSD, mouse, dock … via fwupd/LVFS).
 
 Everything is installed from the distro's own repositories – never random websites."""
-import json, os, re
-from core import (Recipe, Result, Fix, OK, WARN, FAIL, INFO, recipe, sh, have, distro)
+import glob, json, os, re, time
+from core import (Recipe, Result, Fix, OK, WARN, FAIL, INFO, recipe, sh, have, distro, read)
 from i18n import _
 
 # How to install packages on each distro family
@@ -140,8 +140,50 @@ def firmware_updates():
     return Result(WARN, _("{} firmware update(s) available").format(len(ups)), lines, tool)
 
 
+# ---------- hardware that isn't on LVFS: show version + known-bad firmware ----------
+
+# Firmware versions known to destroy or degrade the drive.  (model substring, minimum good version)
+KNOWN_BAD = [("Samsung SSD 980 PRO", "5B2QGXA7"), ("Samsung SSD 990 PRO", "1B2QJXD7")]
+
+
+def _support(q):
+    from urllib.parse import quote
+    return "https://duckduckgo.com/?q=" + quote(q + " firmware update")
+
+
+def manual_firmware():
+    res = []
+    for d in sorted(glob.glob("/sys/class/nvme/nvme*")):
+        model, fw = read(f"{d}/model").strip(), read(f"{d}/firmware_rev").strip()
+        if not model:
+            continue
+        bad = next((good for m, good in KNOWN_BAD if m in model and fw < good), None)
+        if bad:
+            res.append(Result(FAIL, _("{} has dangerous firmware ({})").format(model, fw),
+                              _("This version is known to wear out or break the drive. Update to {} or "
+                                "newer with the manufacturer's tool now, and back up first.").format(bad)
+                              , Fix(_("Find update"), ["xdg-open", _support(model)])))
+        else:
+            res.append(Result(INFO, _("{}: firmware {}").format(model, fw),
+                              _("Not covered by LVFS – updates come from the manufacturer."),
+                              Fix(_("Find update"), ["xdg-open", _support(model)])))
+    vendor, board = read("/sys/class/dmi/id/board_vendor"), read("/sys/class/dmi/id/board_name")
+    bios, date = read("/sys/class/dmi/id/bios_version"), read("/sys/class/dmi/id/bios_date")
+    if board:
+        try:
+            m, dd, y = (int(x) for x in date.split("/"))
+            old = (time.time() - time.mktime((y, m, dd, 0, 0, 0, 0, 0, -1))) > 2 * 365 * 86400
+        except ValueError:
+            old = False
+        res.append(Result(WARN if old else INFO, _("BIOS {} ({})").format(bios, date),
+                          (_("Your BIOS is over two years old. Newer versions fix bugs and security holes.") + " "
+                           if old else "") + f"{vendor} {board}",
+                          Fix(_("Find update"), ["xdg-open", _support(f"{vendor} {board} BIOS")])))
+    return res
+
+
 recipe(Recipe("drivers", "application-x-firmware-symbolic", _("Drivers & firmware"),
               _("Missing drivers, firmware updates"),
               ["driver", "drivers", "firmware", "bios", "nvidia", "wifi", "wi-fi", "update",
                "drivrutin", "drivrutiner", "uppdatering"],
-              [nvidia, network_cards, missing_firmware, firmware_updates]))
+              [nvidia, network_cards, missing_firmware, firmware_updates, manual_firmware]))
