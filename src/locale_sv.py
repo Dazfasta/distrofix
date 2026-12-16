@@ -130,3 +130,67 @@ T.update({
 })
 T["This card is older than GTX 16xx, so it needs NVIDIA's legacy driver. Search your distro's wiki for \"NVIDIA legacy driver\"."] = \
     "Kortet är äldre än GTX 16xx och behöver NVIDIAs äldre drivrutin (legacy). Sök på \"NVIDIA legacy driver\" i din distros wiki."
+T.update({
+    # yesterday
+    "It worked yesterday": "Det fungerade igår", "See what changed and undo it": "Se vad som ändrats och backa",
+    "Installs the version you had before: {}.": "Installerar versionen du hade innan: {}.",
+    "The next system update will install the new version again, so wait with updating until the problem is fixed.":
+        "Nästa systemuppdatering installerar den nya versionen igen, så vänta med att uppdatera tills felet är fixat.",
+    "Go back": "Backa", "The system was updated but not restarted": "Systemet uppdaterades men startades inte om",
+    "The running kernel's drivers were replaced. New USB devices, sound or Wi-Fi may stop working until you restart.":
+        "Drivrutinerna för den körande kerneln byttes ut. Nya USB-enheter, ljud eller Wi-Fi kan sluta fungera tills du startar om.",
+    "Restart now": "Starta om nu", "Restarts the computer. Save your work first.": "Startar om datorn. Spara ditt arbete först.",
+    "Restart to finish updating": "Starta om för att slutföra uppdateringen",
+    "Updated since you last started the computer: {}": "Uppdaterat sedan datorn startades: {}",
+    "Update history isn't supported on this distro yet": "Uppdateringshistorik stöds inte på den här distron än",
+    "Nothing was updated in the last {} days": "Inget uppdaterades de senaste {} dagarna",
+    "So an update probably isn't the cause.": "Så en uppdatering är troligen inte orsaken.",
+    "{} updated: {} → {}": "{} uppdaterad: {} → {}", "{} installed ({})": "{} installerad ({})",
+    "{} removed": "{} borttagen", "{} changed to {}": "{} ändrad till {}",
+    "{} change(s) in the last {} days – latest {}": "{} ändring(ar) de senaste {} dagarna – senast {}",
+    "Important ones are listed below. If something broke right after an update, press Go back on the likely one.":
+        "De viktiga listas nedan. Gick något sönder direkt efter en uppdatering – tryck Backa på den troliga.",
+    "Only smaller programs were updated.": "Bara mindre program uppdaterades.",
+    "…and {} smaller update(s)": "…och {} mindre uppdatering(ar)",
+    # games
+    "Game won't start": "Spel startar inte", "Crashes, black screen, slow games": "Kraschar, svart skärm, sega spel",
+    "Saved in {} so it stays after a restart. Delete that file to undo.":
+        "Sparas i {} så det gäller efter omstart. Ta bort filen för att ångra.",
+    "No Steam game closed right after starting this week": "Inget Steam-spel stängdes direkt efter start den här veckan",
+    "Closed after {:.0f} seconds – it probably crashed while starting. Try another Proton version: right-click the game → Properties → Compatibility.":
+        "Stängdes efter {:.0f} sekunder – kraschade troligen vid start. Prova en annan Proton-version: högerklicka spelet → Egenskaper → Kompatibilitet.",
+    "What works for others: https://www.protondb.com/app/{}": "Vad som funkar för andra: https://www.protondb.com/app/{}",
+    "{} crashed at start ({}×)": "{} kraschade vid start ({}×)",
+    "{} crashed {} time(s) this week": "{} kraschade {} gång(er) den här veckan",
+    "A Windows game (through Wine/Proton) crashed. Updating the game or trying another Proton/Wine version often helps.":
+        "Ett Windows-spel (via Wine/Proton) kraschade. Att uppdatera spelet eller prova en annan Proton/Wine-version brukar hjälpa.",
+    "Can't test Vulkan": "Kan inte testa Vulkan", "Install '{}' to let the app test graphics.": "Installera '{}' så appen kan testa grafiken.",
+    "Vulkan doesn't work": "Vulkan fungerar inte",
+    "Almost all Windows games on Linux need Vulkan. Check the graphics driver under Drivers & firmware.":
+        "Nästan alla Windows-spel på Linux behöver Vulkan. Kolla grafikdrivrutinen under Drivrutiner & firmware.",
+    "Games would run on the processor, not the graphics card": "Spel skulle köras på processorn, inte grafikkortet",
+    "Vulkan only found software rendering (llvmpipe). Install the graphics driver.":
+        "Vulkan hittade bara mjukvarurendering (llvmpipe). Installera grafikdrivrutinen.",
+    "Vulkan works: {}": "Vulkan fungerar: {}", "32-bit graphics driver is installed": "32-bitars grafikdrivrutin är installerad",
+    "32-bit graphics driver is missing": "32-bitars grafikdrivrutin saknas",
+    "Steam and many games need it, or they won't start.": "Steam och många spel behöver den, annars startar de inte.",
+    "Install": "Installera", "Installs {} from the official repositories.": "Installerar {} från de officiella förråden.",
+    "Memory map limit is high enough for big games": "Minnesgränsen räcker för stora spel",
+    "Memory map limit is low ({})": "Minnesgränsen är låg ({})",
+    "Some big games (for example CS2, Hogwarts Legacy, Star Citizen) crash with a low limit.":
+        "Vissa stora spel (t.ex. CS2, Hogwarts Legacy, Star Citizen) kraschar med en låg gräns.",
+    "Raise limit": "Höj gränsen", "Raises vm.max_map_count to 1048576, the same as SteamOS uses.":
+        "Höjer vm.max_map_count till 1048576, samma som SteamOS.",
+    "No split-lock slowdowns": "Inga split-lock-inbromsningar",
+    "Games are being slowed down on purpose (split lock)": "Spel bromsas med flit (split lock)",
+    "Linux pauses programs that do 'split locks'. Some games do it all the time and run at half speed. Seen from: {}":
+        "Linux pausar program som gör 'split locks'. Vissa spel gör det hela tiden och går i halv fart. Sett från: {}",
+    "Stop the slowdown": "Stoppa inbromsningen", "Turns off the split-lock pause, like SteamOS does.":
+        "Stänger av split-lock-pausen, precis som SteamOS.",
+    "Open-file limit is low ({})": "Gränsen för öppna filer är låg ({})",
+    "Wine/Proton's 'esync' needs a high limit. Most distros fixed this – update your system.":
+        "Wine/Protons 'esync' behöver en hög gräns. De flesta distar har fixat det – uppdatera systemet.",
+    "GameMode is installed": "GameMode är installerat", "GameMode isn't installed": "GameMode är inte installerat",
+    "GameMode gives games full CPU power while they run.": "GameMode ger spel full processorkraft medan de körs.",
+    "Installs GameMode from the official repositories.": "Installerar GameMode från de officiella förråden.",
+})
