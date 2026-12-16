@@ -20,9 +20,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ICONS = {core.OK: "object-select-symbolic", core.WARN: "dialog-warning-symbolic",
          core.FAIL: "dialog-error-symbolic", core.INFO: "dialog-information-symbolic"}
 # colour of each card's icon tile
-COLORS = {"yesterday": "blue", "games": "purple", "anticheat": "red", "sound": "orange",
+COLORS = {"setup": "yellow", "yesterday": "blue", "games": "purple", "anticheat": "red", "sound": "orange",
           "network": "teal", "controller": "purple", "drivers": "green", "windows": "blue",
-          "sleep": "slate", "security": "green", "slow": "yellow"}
+          "sleep": "slate", "security": "green", "slow": "orange"}
 
 
 def problems():
