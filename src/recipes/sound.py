@@ -93,4 +93,4 @@ recipe(Recipe("sound", "audio-volume-muted-symbolic", _("No sound"),
               _("Speakers, headset, microphone"),
               ["sound", "audio", "speaker", "headset", "mic", "microphone", "volume",
                "ljud", "högtalare", "mikrofon", "discord"],
-              [services, output, mic], live=True))
+              [services, output, mic], live=lambda: sh(["wpctl", "status"])[1].split("Video")[0]))

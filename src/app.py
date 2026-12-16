@@ -20,7 +20,7 @@ def spinner(**kw):
 
 APP_ID = "io.github.dazfasta.Distrofix"
 APP_NAME = "Distrofix"
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 HERE = os.path.dirname(os.path.abspath(__file__))
 ICONS = {core.OK: "object-select-symbolic", core.WARN: "dialog-warning-symbolic",
          core.FAIL: "dialog-error-symbolic", core.INFO: "dialog-information-symbolic"}
@@ -485,12 +485,16 @@ class Window(Adw.ApplicationWindow):
         page._busy = True
 
         def work():
-            res = r.run()
-            GLib.idle_add(done, res)
+            fp = r.live()            # one quick look; the full check only runs when something changed
+            if fp == getattr(page, "_fp", None):
+                GLib.idle_add(done, None)
+                return
+            page._fp = fp
+            GLib.idle_add(done, r.run())
 
         def done(res):
             page._busy = False
-            if not getattr(page, "_stop", False) and self.key(res) != page._key:
+            if res is not None and not getattr(page, "_stop", False) and self.key(res) != page._key:
                 self.show(r, page, res)
             return False
         threading.Thread(target=work, daemon=True).start()
