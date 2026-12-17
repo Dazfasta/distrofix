@@ -18,6 +18,8 @@ def spinner(**kw):
     return Adw.Spinner(**kw) if hasattr(Adw, "Spinner") else Gtk.Spinner(spinning=True, **kw)
 
 
+FEEDBACK_URL = "https://github.com/Dazfasta/distrofix/issues/new"
+DONATE_URL = ""                 # e.g. GitHub Sponsors / Ko-fi – the Donate button appears when this is set
 APP_ID = "io.github.dazfasta.Distrofix"
 APP_NAME = "Distrofix"
 VERSION = "0.1.1"
@@ -661,6 +663,19 @@ class App(Adw.Application):
         sw.connect("notify::active", on_bg)
         bg.add(sw)
         page.add(bg)
+
+        about = Adw.PreferencesGroup(title=_("Help make Distrofix better"))
+        links = [("mail-send-symbolic", _("Send feedback"), _("Tell us what's missing or what didn't work"), FEEDBACK_URL)]
+        if DONATE_URL:
+            links.append(("emote-love-symbolic", _("Donate"), _("Distrofix is free – a small gift keeps it going"),
+                          DONATE_URL))
+        for icon, title, sub, url in links:
+            row = Adw.ActionRow(title=title, subtitle=sub, activatable=True, tooltip_text=sub)
+            row.add_prefix(Gtk.Image(icon_name=icon))
+            row.add_suffix(Gtk.Image(icon_name="insert-link-symbolic"))
+            row.connect("activated", lambda _r, u=url: Gtk.UriLauncher(uri=u).launch(win, None, None, None))
+            about.add(row)
+        page.add(about)
         dlg.present(win)
 
     def on_about(self, *_a):

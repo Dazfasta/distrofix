@@ -339,3 +339,6 @@ T.update({
     "Compressed memory (zram) gives extra room without using the disk.": "Komprimerat minne (zram) ger extra utrymme utan att använda disken.",
     "Sets up compressed memory (zram), half the size of your RAM.": "Ställer in komprimerat minne (zram), halva storleken av ditt RAM.",
 })
+T.update({"Help make Distrofix better": "Hjälp till att göra Distrofix bättre", "Send feedback": "Lämna feedback",
+          "Tell us what's missing or what didn't work": "Berätta vad som saknas eller inte fungerade",
+          "Donate": "Donera", "Distrofix is free – a small gift keeps it going": "Distrofix är gratis – en liten gåva håller den igång"})
