@@ -47,6 +47,18 @@ Distrofix finds the right package tool by itself.
 
 ## Install
 
+**Download, double-click, install** – from the [latest release](https://github.com/Dazfasta/distrofix/releases/latest):
+
+| Your Linux | Download |
+|---|---|
+| Ubuntu 24.04+, Linux Mint 22+, Pop!_OS, Zorin, Debian 13 | `distrofix_<version>_all.deb` |
+| Fedora, openSUSE | `distrofix-<version>-1.noarch.rpm` |
+
+Double-click the file and press **Install** in your app store. Distrofix then shows up in your app menu,
+and updates itself from inside the app (it asks for your password once per update).
+
+<details><summary>Arch, Manjaro, EndeavourOS, Bazzite, SteamOS – or install from source</summary>
+
 You need Python 3 with GTK 4 and libadwaita – the installer adds them if they're missing.
 
 ```sh
@@ -55,8 +67,8 @@ cd distrofix
 ./install.sh
 ```
 
-Or download the latest release, unpack it and run `./install.sh`.
-Distrofix installs for your user only. Remove it again with `./install.sh uninstall`.
+Distrofix installs for your user only. Remove it again with `./install.sh uninstall`. An AUR package is on the way.
+</details>
 
 ## Languages
 

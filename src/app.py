@@ -24,7 +24,7 @@ FEEDBACK_URL = "https://github.com/Dazfasta/distrofix/issues/new"
 DONATE_URL = ""                 # e.g. GitHub Sponsors / Ko-fi – the Donate button appears when this is set
 APP_ID = "io.github.dazfasta.Distrofix"
 APP_NAME = "Distrofix"
-VERSION = "0.1.5"
+VERSION = "0.1.6"
 HERE = os.path.dirname(os.path.abspath(__file__))
 ICONS = {core.OK: "object-select-symbolic", core.WARN: "dialog-warning-symbolic",
          core.FAIL: "dialog-error-symbolic", core.INFO: "dialog-information-symbolic"}
@@ -350,7 +350,7 @@ class Window(Adw.ApplicationWindow):
         if ver:
             self.new_ver = ver
             self.upd_banner.set_title(_("Distrofix {} is available").format(ver))
-            if updater.self_installed():
+            if updater.can_update():
                 self.upd_banner.set_button_label(_("Update"))
                 self.upd_banner.set_tooltip_text(_("Downloads and installs the new version. Your settings are kept."))
             self.upd_banner.set_revealed(True)

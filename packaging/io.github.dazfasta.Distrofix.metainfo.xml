@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.dazfasta.Distrofix</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Distrofix</name>
+  <summary>Fix common Linux problems with one click</summary>
+  <developer id="io.github.dazfasta"><name>Dazfasta</name></developer>
+  <description>
+    <p>Distrofix checks your computer, tells you in plain words what is wrong and fixes it when you press a button – no terminal needed.</p>
+    <p>It covers sound, games and Proton, anti-cheat readiness, drivers and firmware, Wi-Fi and Bluetooth, going back after a bad update, and more. Nothing changes until you press a button, and you see the exact command first.</p>
+  </description>
+  <launchable type="desktop-id">io.github.dazfasta.Distrofix.desktop</launchable>
+  <url type="homepage">https://github.com/Dazfasta/distrofix</url>
+  <url type="bugtracker">https://github.com/Dazfasta/distrofix/issues</url>
+  <screenshots>
+    <screenshot type="default"><image>https://raw.githubusercontent.com/Dazfasta/distrofix/main/screenshots/home.png</image></screenshot>
+    <screenshot><image>https://raw.githubusercontent.com/Dazfasta/distrofix/main/screenshots/check.png</image></screenshot>
+  </screenshots>
+  <content_rating type="oars-1.1"/>
+  <releases><release version="@VERSION@"/></releases>
+</component>

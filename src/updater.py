@@ -1,4 +1,6 @@
-"""Updates from GitHub. Distrofix is installed in the user's home folder, so no password is needed."""
+"""Updates from GitHub.
+Installed with install.sh (home folder): replaces itself, no password needed.
+Installed from the .deb/.rpm: downloads the new package and installs it (asks for the password once)."""
 import json, os, shutil, subprocess, tarfile, tempfile, time, urllib.request
 
 REPO = "Dazfasta/distrofix"
@@ -46,9 +48,63 @@ def self_installed():
     return os.path.realpath(HERE).startswith(os.path.realpath(DEST) + os.sep)
 
 
+PKG_DIR = "/usr/share/distrofix"
+
+
+def package_kind():
+    """'deb' or 'rpm' when this copy came from our package (/usr/share/distrofix), else None."""
+    if not os.path.realpath(HERE).startswith(PKG_DIR + os.sep):
+        return None
+    if shutil.which("dpkg") and subprocess.run(["dpkg", "-S", PKG_DIR], capture_output=True).returncode == 0:
+        return "deb"
+    if shutil.which("rpm") and subprocess.run(["rpm", "-qf", PKG_DIR], capture_output=True).returncode == 0:
+        return "rpm"
+    return None
+
+
+def can_update():
+    return self_installed() or package_kind() is not None
+
+
+def _download(url, dest, progress):
+    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Distrofix"}),
+                                timeout=30) as r, open(dest, "wb") as f:
+        total, got = int(r.headers.get("Content-Length") or 0), 0
+        while chunk := r.read(65536):
+            f.write(chunk)
+            got += len(chunk)
+            progress(got / total if total else None, "download")
+
+
+def _update_package(kind, ver, progress):
+    tmp = tempfile.mkdtemp(prefix="distrofix-update-")
+    try:
+        name = f"distrofix_{ver}_all.deb" if kind == "deb" else f"distrofix-{ver}-1.noarch.rpm"
+        path = os.path.join(tmp, name)
+        _download(f"https://github.com/{REPO}/releases/download/v{ver}/{name}", path, progress)
+        os.chmod(tmp, 0o755)               # the package tool runs as root but may drop rights (apt's _apt user)
+        os.chmod(path, 0o644)
+        progress(None, "install")
+        if kind == "deb":
+            cmd = ["apt-get", "install", "-y", path]
+        elif shutil.which("zypper"):
+            cmd = ["zypper", "--non-interactive", "install", "--allow-unsigned-rpm", path]
+        else:
+            cmd = ["dnf", "install", "-y", path]
+        return subprocess.run(["pkexec"] + cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                              timeout=600).returncode == 0
+    except Exception:
+        return False
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def update(ver, progress):
     """Downloads version ver and installs it with its own install.sh. progress(fraction or None, step).
     -> True on success."""
+    kind = package_kind()
+    if kind:
+        return _update_package(kind, ver, progress)
     tmp = tempfile.mkdtemp(prefix="distrofix-update-")
     try:
         url = f"https://github.com/{REPO}/archive/refs/tags/v{ver}.tar.gz"
@@ -77,4 +133,5 @@ def update(ver, progress):
 
 def restart():
     """Starts the new version a moment after this one has closed."""
-    subprocess.Popen(["sh", "-c", f'sleep 1; exec "{BIN}"'], start_new_session=True)
+    exe = "distrofix" if package_kind() else BIN
+    subprocess.Popen(["sh", "-c", f'sleep 1; exec "{exe}"'], start_new_session=True)
