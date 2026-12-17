@@ -423,3 +423,9 @@ T.update({
     "Free and open, and comes with most distros.": "Grátis e livre, e já vem na maioria das distros.",
     "Looks like Microsoft Office and opens Word and PowerPoint files best.": "Parece o Microsoft Office e abre melhor arquivos do Word e PowerPoint.",
 })
+T.update({
+    'Report a problem': 'Relatar um problema',
+    'Something is still wrong? Opens GitHub with your system info filled in. You see everything before it is sent.': 'Algo ainda está errado? Abre o GitHub com as informações do seu sistema preenchidas. Você vê tudo antes de enviar.',
+    'Opens GitHub with your system info filled in. You see everything before it is sent.': 'Abre o GitHub com as informações do seu sistema preenchidas. Você vê tudo antes de enviar.',
+    'Still not working? Report a problem': 'Ainda não funciona? Relate o problema',
+})

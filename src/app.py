@@ -13,6 +13,7 @@ import core
 import recipes  # noqa: F401
 import settings
 import updater
+import report
 
 def spinner(**kw):
     """Adw.Spinner needs libadwaita 1.6 – fall back to Gtk.Spinner on older distros (Ubuntu 24.04)."""
@@ -23,7 +24,7 @@ FEEDBACK_URL = "https://github.com/Dazfasta/distrofix/issues/new"
 DONATE_URL = ""                 # e.g. GitHub Sponsors / Ko-fi – the Donate button appears when this is set
 APP_ID = "io.github.dazfasta.Distrofix"
 APP_NAME = "Distrofix"
-VERSION = "0.1.4"
+VERSION = "0.1.5"
 HERE = os.path.dirname(os.path.abspath(__file__))
 ICONS = {core.OK: "object-select-symbolic", core.WARN: "dialog-warning-symbolic",
          core.FAIL: "dialog-error-symbolic", core.INFO: "dialog-information-symbolic"}
@@ -472,8 +473,14 @@ class Window(Adw.ApplicationWindow):
         def done(out):
             bad = [(r, xs) for r, xs in out if xs]
             if not bad:
-                tv.set_content(Adw.StatusPage(icon_name="object-select-symbolic", title=_("Everything looks fine"),
-                                              description=_("No problems found.")))
+                st = Adw.StatusPage(icon_name="object-select-symbolic", title=_("Everything looks fine"),
+                                    description=_("No problems found."))
+                b = Gtk.Button(label=_("Report a problem"), halign=Gtk.Align.CENTER, css_classes=["pill"],
+                               tooltip_text=_("Something is still wrong? Opens GitHub with your system info filled in. "
+                                              "You see everything before it is sent."))
+                b.connect("clicked", lambda _b: self.open_report(None, []))
+                st.set_child(b)
+                tv.set_content(st)
                 return False
             page = Adw.PreferencesPage()
             page._all = True
@@ -484,6 +491,7 @@ class Window(Adw.ApplicationWindow):
                 for res in xs:
                     grp.add(self.row(res, r, page))
                 page.add(grp)
+            page.add(self.report_group(None, bad))
             tv.set_content(page)
             return False
         def work():
@@ -493,6 +501,23 @@ class Window(Adw.ApplicationWindow):
                 base += len(r.checks)
                 out.append((r, [x for x in res if x.status in (core.FAIL, core.WARN)]))
             GLib.idle_add(done, out)
+        threading.Thread(target=work, daemon=True).start()
+
+    # ---------- report a problem ----------
+    def report_group(self, recipe, results):
+        g = Adw.PreferencesGroup()
+        sub = _("Opens GitHub with your system info filled in. You see everything before it is sent.")
+        row = Adw.ActionRow(title=_("Still not working? Report a problem"), subtitle=sub, activatable=True, tooltip_text=sub)
+        row.add_prefix(Gtk.Image(icon_name="mail-send-symbolic"))
+        row.add_suffix(Gtk.Image(icon_name="insert-link-symbolic"))
+        row.connect("activated", lambda _r: self.open_report(recipe, results))
+        g.add(row)
+        return g
+
+    def open_report(self, recipe, results):
+        def work():
+            u = report.url(VERSION, recipe, results)   # lspci etc. – off the main thread
+            GLib.idle_add(lambda: Gtk.UriLauncher(uri=u).launch(self, None, None, None) and False)
         threading.Thread(target=work, daemon=True).start()
 
     def summary(self, n):
@@ -586,7 +611,9 @@ class Window(Adw.ApplicationWindow):
         for res in sorted(results, key=lambda x: order[x.status]):
             grp.add(self.row(res, r, page))
         page.add(grp)
-        page._groups = [grp]
+        rg = self.report_group(r, [(r, results)])
+        page.add(rg)
+        page._groups = [grp, rg]
         page._key = self.key(results)
         return False
 

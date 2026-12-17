@@ -43,7 +43,14 @@ def _devices(kind):
     for line in (sec.group(1).splitlines() if sec else []):
         m = re.search(r"(\*)?\s+(\d+)\.\s+(.+?)\s*(?:\[vol:.*)?$", line)
         if m:
-            devs.append((m.group(2), m.group(3).strip(), bool(m.group(1))))
+            name = m.group(3).strip()
+            if name == "(null)":        # a virtual device without a description – use its technical name
+                _c, info = sh(["wpctl", "inspect", m.group(2)])
+                n = re.search(r'node\.(?:nick|name) = "([^"]+)"', info)
+                if not n:
+                    continue
+                name = n.group(1)
+            devs.append((m.group(2), name, bool(m.group(1))))
     return devs
 
 

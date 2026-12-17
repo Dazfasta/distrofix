@@ -361,3 +361,9 @@ T.update({
     "Free and open, and comes with most distros.": "Gratis och fri, och följer med de flesta distar.",
     "Looks like Microsoft Office and opens Word and PowerPoint files best.": "Ser ut som Microsoft Office och öppnar Word- och PowerPoint-filer bäst.",
 })
+T.update({
+    'Report a problem': 'Rapportera ett problem',
+    'Something is still wrong? Opens GitHub with your system info filled in. You see everything before it is sent.': 'Är något fortfarande fel? Öppnar GitHub med din systeminfo ifylld. Du ser allt innan det skickas.',
+    'Opens GitHub with your system info filled in. You see everything before it is sent.': 'Öppnar GitHub med din systeminfo ifylld. Du ser allt innan det skickas.',
+    'Still not working? Report a problem': 'Funkar det fortfarande inte? Rapportera problemet',
+})
