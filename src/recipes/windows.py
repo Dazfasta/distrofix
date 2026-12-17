@@ -47,7 +47,10 @@ def ntfs_drives():
 # (windows name, linux alternative, flatpak id, programs that count as already installed)
 ALTERNATIVES = [
     ("Photoshop", "Krita / GIMP", "org.kde.krita", ("krita", "gimp")),
-    ("Microsoft Office", "LibreOffice", "org.libreoffice.LibreOffice", ("libreoffice", "soffice", "onlyoffice-desktopeditors")),
+    ("Microsoft Office", "LibreOffice", "org.libreoffice.LibreOffice", ("libreoffice", "soffice"),
+     _("Free and open, and comes with most distros.")),
+    ("Microsoft Office", "ONLYOFFICE", "org.onlyoffice.desktopeditors", ("onlyoffice-desktopeditors", "onlyoffice"),
+     _("Looks like Microsoft Office and opens Word and PowerPoint files best.")),
     ("Illustrator", "Inkscape", "org.inkscape.Inkscape", ("inkscape",)),
     ("Premiere Pro", "Kdenlive", "org.kde.kdenlive", ("kdenlive",)),
     ("Discord", "Vesktop (Discord)", "dev.vencord.Vesktop", ("vesktop", "discord")),
@@ -61,12 +64,12 @@ def windows_programs():
     have_fp = have("flatpak")
     _c, installed = sh(["flatpak", "list", "--app", "--columns=application"]) if have_fp else (0, "")
     res = []
-    for win, linux, fid, bins in ALTERNATIVES:
+    for win, linux, fid, bins, *detail in ALTERNATIVES:
         if fid in installed or any(have(b) for b in bins):
             continue  # already has it (Flatpak or from the distro)
         fix = Fix(_("Install {}").format(linux.split(" /")[0]), ["flatpak", "install", "-y", "--user", "flathub", fid],
                   explain=_("Installs from Flathub, the Linux app store.")) if have_fp else None
-        res.append(Result(INFO, _("Instead of {}: {}").format(win, linux), "", fix))
+        res.append(Result(INFO, _("Instead of {}: {}").format(win, linux), detail[0] if detail else "", fix))
     if have_fp and "com.usebottles.bottles" not in installed:
         res.append(Result(INFO, _("Need a program that only exists for Windows?"),
                           _("Bottles runs many Windows programs – just pick the .exe."),

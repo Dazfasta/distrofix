@@ -419,3 +419,7 @@ T.update({
     "Checking…": "Проверка…",
     "Asks GitHub right now if there is a newer Distrofix": "Сразу спрашивает GitHub, есть ли новая версия Distrofix",
 })
+T.update({
+    "Free and open, and comes with most distros.": "Бесплатный и свободный, есть в большинстве дистрибутивов.",
+    "Looks like Microsoft Office and opens Word and PowerPoint files best.": "Похож на Microsoft Office и лучше всего открывает файлы Word и PowerPoint.",
+})
