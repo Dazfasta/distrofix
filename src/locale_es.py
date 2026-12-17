@@ -404,3 +404,18 @@ T = {
     "Donate": "Donar",
     "Distrofix is free – a small gift keeps it going": "Distrofix es gratis; un pequeño regalo lo mantiene vivo",
 }
+T.update({
+    "Distrofix {} is available": "Distrofix {} está disponible",
+    "Update": "Actualizar",
+    "Downloads and installs the new version. Your settings are kept.": "Descarga e instala la nueva versión. Tu configuración se mantiene.",
+    "Updating Distrofix…": "Actualizando Distrofix…",
+    "Downloading…": "Descargando…",
+    "Installing…": "Instalando…",
+    "Update failed": "La actualización falló",
+    "Nothing was changed. Try again later.": "No se cambió nada. Inténtalo más tarde.",
+    "Version {}": "Versión {}",
+    "Up to date": "Al día",
+    "Check for updates": "Buscar actualizaciones",
+    "Checking…": "Comprobando…",
+    "Asks GitHub right now if there is a newer Distrofix": "Pregunta ahora a GitHub si hay un Distrofix más nuevo",
+})

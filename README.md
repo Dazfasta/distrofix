@@ -67,6 +67,9 @@ Missing your language? Copy `src/locale_sv.py` to `locale_<code>.py`, translate 
 
 Dark/light mode, language, and an optional **daily check** that sends you a notification if something is wrong.
 
+**Updates:** when a new Distrofix is out, a bar at the top of the window says so – press **Update** (no password needed).
+You can also press **Check for updates** at the bottom of Settings.
+
 ## Contributing
 
 Each card is a small Python file in `src/recipes/`. A check returns a result, and optionally a fix (a command).

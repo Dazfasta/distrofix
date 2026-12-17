@@ -12,6 +12,7 @@ from i18n import _
 import core
 import recipes  # noqa: F401
 import settings
+import updater
 
 def spinner(**kw):
     """Adw.Spinner needs libadwaita 1.6 – fall back to Gtk.Spinner on older distros (Ubuntu 24.04)."""
@@ -22,7 +23,7 @@ FEEDBACK_URL = "https://github.com/Dazfasta/distrofix/issues/new"
 DONATE_URL = ""                 # e.g. GitHub Sponsors / Ko-fi – the Donate button appears when this is set
 APP_ID = "io.github.dazfasta.Distrofix"
 APP_NAME = "Distrofix"
-VERSION = "0.1.2"
+VERSION = "0.1.3"
 HERE = os.path.dirname(os.path.abspath(__file__))
 ICONS = {core.OK: "object-select-symbolic", core.WARN: "dialog-warning-symbolic",
          core.FAIL: "dialog-error-symbolic", core.INFO: "dialog-information-symbolic"}
@@ -343,6 +344,49 @@ class Window(Adw.ApplicationWindow):
         self.set_content(self.toast)
         self.nav.add(self.home_page())
 
+    # ---------- updates ----------
+    def show_update(self, ver):
+        if ver:
+            self.new_ver = ver
+            self.upd_banner.set_title(_("Distrofix {} is available").format(ver))
+            if updater.self_installed():
+                self.upd_banner.set_button_label(_("Update"))
+                self.upd_banner.set_tooltip_text(_("Downloads and installs the new version. Your settings are kept."))
+            self.upd_banner.set_revealed(True)
+        return False
+
+    def start_update(self):
+        self.upd_banner.set_revealed(False)
+        d = Adw.AlertDialog(heading=_("Updating Distrofix…"))
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        lbl = Gtk.Label(label=_("Downloading…"), css_classes=["dim-label"])
+        bar = Gtk.ProgressBar()
+        box.append(lbl)
+        box.append(bar)
+        d.set_extra_child(box)
+        d.set_can_close(False)
+        d.present(self)
+
+        def prog(frac, step):
+            def ui():
+                lbl.set_label(_("Downloading…") if step == "download" else _("Installing…"))
+                bar.set_fraction(frac) if frac is not None else bar.pulse()
+                return False
+            GLib.idle_add(ui)
+
+        def done(ok):
+            if ok:
+                updater.restart()
+                self.get_application().quit()
+            else:
+                d.set_heading(_("Update failed"))
+                lbl.set_label(_("Nothing was changed. Try again later."))
+                bar.set_visible(False)
+                d.add_response("close", _("Close"))
+                d.set_can_close(True)
+            return False
+        threading.Thread(target=lambda: GLib.idle_add(done, updater.update(self.new_ver, prog)), daemon=True).start()
+
     # ---------- home ----------
     def home_page(self):
         tv = Adw.ToolbarView()
@@ -352,6 +396,11 @@ class Window(Adw.ApplicationWindow):
         menu.append(_("About {}").format(APP_NAME), "app.about")
         hb.pack_end(Gtk.MenuButton(icon_name="open-menu-symbolic", menu_model=menu, tooltip_text=_("Menu")))
         tv.add_top_bar(hb)
+        self.upd_banner = Adw.Banner(revealed=False)
+        self.upd_banner.connect("button-clicked", lambda *_a: self.start_update())
+        tv.add_top_bar(self.upd_banner)
+        threading.Thread(target=lambda: GLib.idle_add(self.show_update, updater.newer_version(VERSION)),
+                         daemon=True).start()
 
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16,
                       margin_top=18, margin_bottom=32, margin_start=32, margin_end=32)
@@ -667,6 +716,26 @@ class App(Adw.Application):
         page.add(bg)
 
         about = Adw.PreferencesGroup(title=_("Help make Distrofix better"))
+        ver_row = Adw.ActionRow(title=_("Version {}").format(VERSION), subtitle=_("Up to date"))
+        ver_row.add_prefix(Gtk.Image(icon_name="software-update-available-symbolic"))
+        ver_btn = Gtk.Button(label=_("Check for updates"), valign=Gtk.Align.CENTER,
+                             tooltip_text=_("Asks GitHub right now if there is a newer Distrofix"))
+
+        def on_check(_b):
+            ver_btn.set_sensitive(False)
+            ver_row.set_subtitle(_("Checking…"))
+
+            def got(ver):
+                ver_btn.set_sensitive(True)
+                ver_row.set_subtitle(_("Distrofix {} is available").format(ver) if ver else _("Up to date"))
+                if ver and win:
+                    win.show_update(ver)  # the bar on the main window gets the Update button
+                return False
+            threading.Thread(target=lambda: GLib.idle_add(got, updater.newer_version(VERSION, force=True)),
+                             daemon=True).start()
+        ver_btn.connect("clicked", on_check)
+        ver_row.add_suffix(ver_btn)
+        about.add(ver_row)
         links = [("mail-send-symbolic", _("Send feedback"), _("Tell us what's missing or what didn't work"), FEEDBACK_URL)]
         if DONATE_URL:
             links.append(("emote-love-symbolic", _("Donate"), _("Distrofix is free – a small gift keeps it going"),

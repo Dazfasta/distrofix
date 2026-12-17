@@ -342,3 +342,18 @@ T.update({
 T.update({"Help make Distrofix better": "Hjälp till att göra Distrofix bättre", "Send feedback": "Lämna feedback",
           "Tell us what's missing or what didn't work": "Berätta vad som saknas eller inte fungerade",
           "Donate": "Donera", "Distrofix is free – a small gift keeps it going": "Distrofix är gratis – en liten gåva håller den igång"})
+T.update({
+    "Distrofix {} is available": "Distrofix {} finns",
+    "Update": "Uppdatera",
+    "Downloads and installs the new version. Your settings are kept.": "Laddar ner och installerar den nya versionen. Dina inställningar finns kvar.",
+    "Updating Distrofix…": "Uppdaterar Distrofix…",
+    "Downloading…": "Laddar ner…",
+    "Installing…": "Installerar…",
+    "Update failed": "Uppdateringen misslyckades",
+    "Nothing was changed. Try again later.": "Inget ändrades. Försök igen senare.",
+    "Version {}": "Version {}",
+    "Up to date": "Senaste versionen",
+    "Check for updates": "Sök efter uppdateringar",
+    "Checking…": "Kollar…",
+    "Asks GitHub right now if there is a newer Distrofix": "Frågar GitHub direkt om det finns en nyare Distrofix",
+})
