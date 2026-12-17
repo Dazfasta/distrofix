@@ -1,0 +1,46 @@
+# Changelog
+
+## 0.1.7
+
+- **zswap** (thanks for the idea, u/tuvaniko): if your swap is on the disk, Distrofix offers to turn on zswap, which compresses memory before it goes to the disk – faster, and easier on the SSD. If zswap and zram are both on, it offers to turn zswap off so memory isn't compressed twice. Works at every start, no bootloader changes.
+
+## 0.1.6
+
+- **Download and double-click to install** – `.deb` for Ubuntu, Linux Mint, Pop!_OS and Debian 13, `.rpm` for Fedora and openSUSE. No terminal needed.
+- Installed from a package? Distrofix still updates itself from inside the app – it asks for your password once per update.
+- Arch and image-based distros: use `./install.sh` for now – an AUR package is on the way.
+
+## 0.1.5
+
+- **Report a problem** – under every card and on Check everything. Opens GitHub with your system info and what Distrofix found already filled in. Your user name and home folder are hidden, and nothing is sent until you post it yourself.
+- No sound: virtual sound devices now show their real name instead of "(null)"
+
+## 0.1.4
+
+- **Coming from Windows** now suggests both **LibreOffice** (free and open, comes with most distros) and **ONLYOFFICE** (looks like Microsoft Office, best with Word and PowerPoint files) – each with its own install button and a short note
+- A suggestion disappears when you already have that program
+
+## 0.1.3
+
+- **Updates from inside the app** – when a new version is out, a bar at the top of the window says so. Press **Update**: it downloads and installs with a progress bar and restarts – no password needed. **Check for updates** is at the bottom of Settings.
+- **Coming from Windows** now suggests **LibreOffice** instead of ONLYOFFICE, and no longer suggests programs you already have (from Flatpak or your distro)
+
+## 0.1.2
+
+Distrofix now speaks 8 languages: English, Deutsch, Español, Français, Polski, Português, Русский and Svenska. It follows your system language, or pick one under ☰ → Settings → Language.
+
+## 0.1.1
+
+- Live sound page is much lighter: it only re-checks when something actually changes
+- Works on Ubuntu 24.04 (older libadwaita)
+- Remembers the window size
+
+## 0.1.0
+
+First release.
+
+- 12 cards: Just installed Linux, It worked yesterday, Game won't start, Anti-cheat, No sound, Internet & Bluetooth, Controller, Drivers & firmware, Sleep, Safety & updates, Computer is slow, Coming from Windows
+- One-click fixes with progress bars; nothing changes until you press a button
+- Works on Arch, Ubuntu/Debian, Fedora, openSUSE and image-based systems (Bazzite, SteamOS, Silverblue)
+- In-app BIOS updates for ASUS boards
+- English and Swedish
