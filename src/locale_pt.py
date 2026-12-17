@@ -429,3 +429,13 @@ T.update({
     'Opens GitHub with your system info filled in. You see everything before it is sent.': 'Abre o GitHub com as informações do seu sistema preenchidas. Você vê tudo antes de enviar.',
     'Still not working? Report a problem': 'Ainda não funciona? Relate o problema',
 })
+T.update({
+    'zswap and zram are both on': 'zswap e zram estão ligados ao mesmo tempo',
+    'Memory gets compressed twice, which wastes processor time. With zram, zswap should be off.': 'A memória é comprimida duas vezes, desperdiçando processador. Com zram, o zswap deve ficar desligado.',
+    'Turn off zswap': 'Desligar zswap',
+    'Turns zswap off now and at every start (/etc/tmpfiles.d/zswap.conf).': 'Desliga o zswap agora e a cada inicialização (/etc/tmpfiles.d/zswap.conf).',
+    'Compressed swap cache (zswap) is on': 'O cache de swap comprimido (zswap) está ligado',
+    'Swap writes straight to the disk': 'O swap grava direto no disco',
+    'zswap compresses memory before it goes to the swap on your disk – faster, and easier on the SSD.': 'O zswap comprime a memória antes de ela ir para o swap no disco – mais rápido e melhor para o SSD.',
+    'Turns zswap on now and at every start (/etc/tmpfiles.d/zswap.conf).': 'Liga o zswap agora e a cada inicialização (/etc/tmpfiles.d/zswap.conf).',
+})

@@ -111,8 +111,40 @@ def swap():
                   if cmd else None)
 
 
+ZSWAP = "/sys/module/zswap/parameters/enabled"
+
+
+def _zswap_fix(label, on, explain):
+    v = "Y" if on else "N"
+    return Fix(label, ["sh", "-c", f"echo {v} > {ZSWAP} && "
+                       f"printf 'w {ZSWAP} - - - - {v}\\n' > /etc/tmpfiles.d/zswap.conf"], root=True, explain=explain)
+
+
+def zswap():
+    """zswap compresses memory on its way to a swap partition or file. With zram it only doubles the work."""
+    if in_container() or not os.path.exists(ZSWAP):
+        return None
+    rows = [l.split() for l in read("/proc/swaps").splitlines()[1:] if l.strip()]
+    zram = any("zram" in r[0] for r in rows)
+    disk = any("zram" not in r[0] for r in rows)
+    on = read(ZSWAP).strip().upper() in ("Y", "1")
+    if zram and on:
+        return Result(WARN, _("zswap and zram are both on"),
+                      _("Memory gets compressed twice, which wastes processor time. With zram, zswap should be off."),
+                      _zswap_fix(_("Turn off zswap"), False,
+                                 _("Turns zswap off now and at every start (/etc/tmpfiles.d/zswap.conf).")))
+    if not disk or zram:
+        return None                      # no disk swap: the swap check above handles it
+    if on:
+        return Result(OK, _("Compressed swap cache (zswap) is on"))
+    return Result(WARN, _("Swap writes straight to the disk"),
+                  _("zswap compresses memory before it goes to the swap on your disk – faster, and easier on the SSD."),
+                  _zswap_fix(_("Turn on"), True,
+                             _("Turns zswap on now and at every start (/etc/tmpfiles.d/zswap.conf).")))
+
+
 recipe(Recipe("setup", "starred-symbolic", _("Just installed Linux"),
               _("Everything people usually do in the terminal"),
               ["new", "install", "setup", "codec", "video", "mp4", "flathub", "app store", "steam", "clock",
-               "time", "dual boot", "swap", "ny", "nyinstallerat", "klocka", "tid"],
-              [flathub, codecs, multilib, steam, windows_clock, trim, swap]))
+               "time", "dual boot", "swap", "zram", "zswap", "ny", "nyinstallerat", "klocka", "tid"],
+              [flathub, codecs, multilib, steam, windows_clock, trim, swap, zswap]))
