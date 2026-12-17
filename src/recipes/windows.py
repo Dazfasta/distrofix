@@ -44,16 +44,16 @@ def ntfs_drives():
 
 # ---------- Windows programs → Linux ----------
 
-# (windows name, linux alternative, flatpak id)
+# (windows name, linux alternative, flatpak id, programs that count as already installed)
 ALTERNATIVES = [
-    ("Photoshop", "Krita / GIMP", "org.kde.krita"),
-    ("Microsoft Office", "ONLYOFFICE / LibreOffice", "org.onlyoffice.desktopeditors"),
-    ("Illustrator", "Inkscape", "org.inkscape.Inkscape"),
-    ("Premiere Pro", "Kdenlive", "org.kde.kdenlive"),
-    ("Discord", "Vesktop (Discord)", "dev.vencord.Vesktop"),
-    ("Notepad++", "Kate", "org.kde.kate"),
-    ("Lightroom", "darktable", "org.darktable.Darktable"),
-    ("Battle.net / Epic / GOG", "Heroic / Lutris", "com.heroicgameslauncher.hgl"),
+    ("Photoshop", "Krita / GIMP", "org.kde.krita", ("krita", "gimp")),
+    ("Microsoft Office", "LibreOffice", "org.libreoffice.LibreOffice", ("libreoffice", "soffice", "onlyoffice-desktopeditors")),
+    ("Illustrator", "Inkscape", "org.inkscape.Inkscape", ("inkscape",)),
+    ("Premiere Pro", "Kdenlive", "org.kde.kdenlive", ("kdenlive",)),
+    ("Discord", "Vesktop (Discord)", "dev.vencord.Vesktop", ("vesktop", "discord")),
+    ("Notepad++", "Kate", "org.kde.kate", ("kate",)),
+    ("Lightroom", "darktable", "org.darktable.Darktable", ("darktable",)),
+    ("Battle.net / Epic / GOG", "Heroic / Lutris", "com.heroicgameslauncher.hgl", ("heroic", "lutris")),
 ]
 
 
@@ -61,9 +61,9 @@ def windows_programs():
     have_fp = have("flatpak")
     _c, installed = sh(["flatpak", "list", "--app", "--columns=application"]) if have_fp else (0, "")
     res = []
-    for win, linux, fid in ALTERNATIVES:
-        if fid in installed:
-            continue
+    for win, linux, fid, bins in ALTERNATIVES:
+        if fid in installed or any(have(b) for b in bins):
+            continue  # already has it (Flatpak or from the distro)
         fix = Fix(_("Install {}").format(linux.split(" /")[0]), ["flatpak", "install", "-y", "--user", "flathub", fid],
                   explain=_("Installs from Flathub, the Linux app store.")) if have_fp else None
         res.append(Result(INFO, _("Instead of {}: {}").format(win, linux), "", fix))
