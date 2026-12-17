@@ -439,3 +439,17 @@ T.update({
     'zswap compresses memory before it goes to the swap on your disk – faster, and easier on the SSD.': "zswap compresse la mémoire avant qu'elle n'aille dans le swap du disque – plus rapide et plus doux pour le SSD.",
     'Turns zswap on now and at every start (/etc/tmpfiles.d/zswap.conf).': 'Active zswap maintenant et à chaque démarrage (/etc/tmpfiles.d/zswap.conf).',
 })
+T.update({
+    '{} is in headset mode – the sound is muffled': '{} est en mode casque – le son est étouffé',
+    "Bluetooth headsets switch to a low-quality mode while their microphone is in use (calls, Discord). High quality turns the headset's microphone off until you switch back.": "Les casques Bluetooth passent en mode basse qualité quand leur micro est utilisé (appels, Discord). Haute qualité coupe le micro du casque jusqu'à ce que tu repasses.",
+    'High quality': 'Haute qualité',
+    '{}: high-quality Bluetooth sound': '{} : son Bluetooth en haute qualité',
+    '{} is turned off': '{} est désactivé',
+    'That is why no sound comes out of it (HDMI, USB headsets and docks are often off).': "C'est pour ça qu'aucun son n'en sort (HDMI, casques USB et stations d'accueil sont souvent désactivés).",
+    'Two sound systems are fighting': 'Deux systèmes de son se battent',
+    'The old PulseAudio runs next to PipeWire, so programs lose their sound or pick the wrong one.': "L'ancien PulseAudio tourne à côté de PipeWire, donc les programmes perdent le son ou choisissent le mauvais appareil.",
+    'Turn off PulseAudio': 'Désactiver PulseAudio',
+    'Turns the old PulseAudio off for good, so only PipeWire plays sound.': "Désactive l'ancien PulseAudio pour de bon, pour que seul PipeWire joue le son.",
+    'Your sound chip needs firmware': "Ta puce son a besoin d'un firmware",
+    'Newer laptops have no sound until this small driver file (SOF) is installed. Restart the computer afterwards.': "Les portables récents n'ont pas de son tant que ce petit fichier de pilote (SOF) n'est pas installé. Redémarre l'ordinateur ensuite.",
+})

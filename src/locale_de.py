@@ -439,3 +439,17 @@ T.update({
     'zswap compresses memory before it goes to the swap on your disk – faster, and easier on the SSD.': 'zswap komprimiert den Speicher, bevor er in den Swap auf der Festplatte geht – schneller und schonender für die SSD.',
     'Turns zswap on now and at every start (/etc/tmpfiles.d/zswap.conf).': 'Schaltet zswap jetzt und bei jedem Start ein (/etc/tmpfiles.d/zswap.conf).',
 })
+T.update({
+    '{} is in headset mode – the sound is muffled': '{} ist im Headset-Modus – der Ton klingt dumpf',
+    "Bluetooth headsets switch to a low-quality mode while their microphone is in use (calls, Discord). High quality turns the headset's microphone off until you switch back.": 'Bluetooth-Headsets wechseln in einen schlechteren Modus, während ihr Mikrofon benutzt wird (Anrufe, Discord). Hohe Qualität schaltet das Mikrofon des Headsets aus, bis du zurückwechselst.',
+    'High quality': 'Hohe Qualität',
+    '{}: high-quality Bluetooth sound': '{}: Bluetooth-Ton in hoher Qualität',
+    '{} is turned off': '{} ist ausgeschaltet',
+    'That is why no sound comes out of it (HDMI, USB headsets and docks are often off).': 'Deshalb kommt kein Ton heraus (HDMI, USB-Headsets und Docks sind oft aus).',
+    'Two sound systems are fighting': 'Zwei Soundsysteme stören sich',
+    'The old PulseAudio runs next to PipeWire, so programs lose their sound or pick the wrong one.': 'Das alte PulseAudio läuft neben PipeWire, deshalb verlieren Programme den Ton oder nehmen das falsche Gerät.',
+    'Turn off PulseAudio': 'PulseAudio ausschalten',
+    'Turns the old PulseAudio off for good, so only PipeWire plays sound.': 'Schaltet das alte PulseAudio dauerhaft aus, sodass nur noch PipeWire Ton abspielt.',
+    'Your sound chip needs firmware': 'Dein Soundchip braucht Firmware',
+    'Newer laptops have no sound until this small driver file (SOF) is installed. Restart the computer afterwards.': 'Neuere Laptops haben keinen Ton, bis diese kleine Treiberdatei (SOF) installiert ist. Starte den Computer danach neu.',
+})

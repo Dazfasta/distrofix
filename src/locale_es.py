@@ -439,3 +439,17 @@ T.update({
     'zswap compresses memory before it goes to the swap on your disk – faster, and easier on the SSD.': 'zswap comprime la memoria antes de que vaya al swap del disco: más rápido y mejor para el SSD.',
     'Turns zswap on now and at every start (/etc/tmpfiles.d/zswap.conf).': 'Activa zswap ahora y en cada arranque (/etc/tmpfiles.d/zswap.conf).',
 })
+T.update({
+    '{} is in headset mode – the sound is muffled': '{} está en modo auriculares con micrófono: el sonido es apagado',
+    "Bluetooth headsets switch to a low-quality mode while their microphone is in use (calls, Discord). High quality turns the headset's microphone off until you switch back.": 'Los auriculares Bluetooth pasan a un modo de baja calidad mientras se usa su micrófono (llamadas, Discord). Alta calidad apaga el micrófono de los auriculares hasta que vuelvas a cambiar.',
+    'High quality': 'Alta calidad',
+    '{}: high-quality Bluetooth sound': '{}: sonido Bluetooth de alta calidad',
+    '{} is turned off': '{} está apagado',
+    'That is why no sound comes out of it (HDMI, USB headsets and docks are often off).': 'Por eso no sale sonido (HDMI, auriculares USB y docks suelen estar apagados).',
+    'Two sound systems are fighting': 'Dos sistemas de sonido están en conflicto',
+    'The old PulseAudio runs next to PipeWire, so programs lose their sound or pick the wrong one.': 'El antiguo PulseAudio funciona junto a PipeWire, así que los programas pierden el sonido o eligen el dispositivo equivocado.',
+    'Turn off PulseAudio': 'Desactivar PulseAudio',
+    'Turns the old PulseAudio off for good, so only PipeWire plays sound.': 'Desactiva el antiguo PulseAudio para siempre, para que solo PipeWire reproduzca sonido.',
+    'Your sound chip needs firmware': 'Tu chip de sonido necesita firmware',
+    'Newer laptops have no sound until this small driver file (SOF) is installed. Restart the computer afterwards.': 'Los portátiles recientes no tienen sonido hasta que se instala este pequeño archivo de controlador (SOF). Reinicia el ordenador después.',
+})

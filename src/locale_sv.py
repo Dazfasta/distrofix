@@ -377,3 +377,17 @@ T.update({
     'zswap compresses memory before it goes to the swap on your disk – faster, and easier on the SSD.': 'zswap komprimerar minnet innan det hamnar i swap på disken – snabbare och skonsammare mot SSD:n.',
     'Turns zswap on now and at every start (/etc/tmpfiles.d/zswap.conf).': 'Slår på zswap nu och vid varje start (/etc/tmpfiles.d/zswap.conf).',
 })
+T.update({
+    '{} is in headset mode – the sound is muffled': '{} är i headsetläge – ljudet låter burkigt',
+    "Bluetooth headsets switch to a low-quality mode while their microphone is in use (calls, Discord). High quality turns the headset's microphone off until you switch back.": 'Bluetooth-headset byter till ett sämre läge när mikrofonen används (samtal, Discord). Hög kvalitet stänger av headsetets mikrofon tills du byter tillbaka.',
+    'High quality': 'Hög kvalitet',
+    '{}: high-quality Bluetooth sound': '{}: Bluetooth-ljud i hög kvalitet',
+    '{} is turned off': '{} är avstängt',
+    'That is why no sound comes out of it (HDMI, USB headsets and docks are often off).': 'Därför kommer inget ljud ut ur det (HDMI, USB-headset och dockor är ofta avstängda).',
+    'Two sound systems are fighting': 'Två ljudsystem krockar',
+    'The old PulseAudio runs next to PipeWire, so programs lose their sound or pick the wrong one.': 'Gamla PulseAudio körs bredvid PipeWire, så program tappar ljudet eller väljer fel enhet.',
+    'Turn off PulseAudio': 'Stäng av PulseAudio',
+    'Turns the old PulseAudio off for good, so only PipeWire plays sound.': 'Stänger av gamla PulseAudio för gott, så att bara PipeWire spelar ljud.',
+    'Your sound chip needs firmware': 'Ditt ljudchip behöver firmware',
+    'Newer laptops have no sound until this small driver file (SOF) is installed. Restart the computer afterwards.': 'Nyare laptops har inget ljud förrän den här lilla drivrutinsfilen (SOF) är installerad. Starta om datorn efteråt.',
+})

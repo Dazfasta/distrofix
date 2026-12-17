@@ -1,6 +1,6 @@
 """No sound / microphone problems (PipeWire + WirePlumber)."""
 import re
-from core import Recipe, Result, Fix, OK, WARN, FAIL, INFO, recipe, sh, have
+from core import Recipe, Result, Fix, OK, WARN, FAIL, INFO, recipe, sh, have, read, distro, install_cmd
 from i18n import _
 
 SERVICES = ["pipewire", "pipewire-pulse", "wireplumber"]
@@ -96,8 +96,100 @@ def mic():
     return [Result(OK, _("Microphone works: {} ({}%)").format(name, round(vol * 100)))] + _switch("Sources")
 
 
+# ---------- the tricky cases: Bluetooth call mode, cards switched off, PulseAudio fights, missing firmware ----------
+def _pw_devices():
+    """Sound devices from one `pw-dump` (about 10 ms): [{id, api, name, cur, profiles}]."""
+    import json
+    code, out = sh(["pw-dump"], timeout=5)
+    try:
+        objs = json.loads(out) if code == 0 else []
+    except ValueError:
+        return []
+    devs = []
+    for o in objs:
+        if o.get("type") != "PipeWire:Interface:Device":
+            continue
+        info = o.get("info") or {}
+        p, par = info.get("props") or {}, info.get("params") or {}
+        if p.get("media.class") != "Audio/Device":
+            continue
+        cur = (par.get("Profile") or [{}])[0]
+        devs.append({"id": str(o.get("id")), "api": p.get("device.api", ""),
+                     "name": p.get("device.description") or p.get("device.nick") or p.get("device.name", "?"),
+                     "cur": cur.get("name", ""), "profiles": par.get("EnumProfile") or []})
+    return devs
+
+
+def _best(dev, want):
+    """The highest-priority profile of dev whose name passes want(name), that isn't unplugged."""
+    ok = [p for p in dev["profiles"] if want(p.get("name", "")) and p.get("available") != "no"]
+    return max(ok, key=lambda p: p.get("priority", 0)) if ok else None
+
+
+def bluetooth():
+    if not have("pw-dump"):
+        return None
+    res = []
+    for d in _pw_devices():
+        if d["api"] != "bluez5":
+            continue
+        a2dp = _best(d, lambda n: n.startswith("a2dp"))
+        if ("head-unit" in d["cur"] or "handsfree" in d["cur"]) and a2dp:
+            res.append(Result(WARN, _("{} is in headset mode – the sound is muffled").format(d["name"]),
+                              _("Bluetooth headsets switch to a low-quality mode while their microphone is in use "
+                                "(calls, Discord). High quality turns the headset's microphone off until you switch back."),
+                              Fix(_("High quality"), ["wpctl", "set-profile", d["id"], str(a2dp["index"])], confirm=False)))
+        elif d["cur"].startswith("a2dp"):
+            res.append(Result(OK, _("{}: high-quality Bluetooth sound").format(d["name"])))
+    return res or None
+
+
+def cards_off():
+    if not have("pw-dump"):
+        return None
+    res = []
+    for d in _pw_devices():
+        if d["api"] != "alsa" or d["cur"] != "off":
+            continue
+        best = _best(d, lambda n: "output" in n)
+        if best:
+            res.append(Result(WARN, _("{} is turned off").format(d["name"]),
+                              _("That is why no sound comes out of it (HDMI, USB headsets and docks are often off)."),
+                              Fix(_("Turn on"), ["wpctl", "set-profile", d["id"], str(best["index"])], confirm=False)))
+    return res or None
+
+
+def pulse_conflict():
+    if sh(["pgrep", "-x", "pulseaudio"])[0] != 0 or sh(["systemctl", "--user", "is-active", "pipewire-pulse"])[1] != "active":
+        return None
+    return Result(FAIL, _("Two sound systems are fighting"),
+                  _("The old PulseAudio runs next to PipeWire, so programs lose their sound or pick the wrong one."),
+                  Fix(_("Turn off PulseAudio"), ["sh", "-c", "systemctl --user mask --now pulseaudio.service "
+                                                 "pulseaudio.socket; systemctl --user restart pipewire-pulse"],
+                      explain=_("Turns the old PulseAudio off for good, so only PipeWire plays sound.")))
+
+
+SOF = {"arch": "sof-firmware", "fedora": "alsa-sof-firmware", "debian": "firmware-sof-signed", "suse": "sof-firmware"}
+
+
+def firmware():
+    """Newer laptops (Intel) show no sound card at all until the SOF firmware is installed."""
+    cards = read("/proc/asound/cards")
+    if cards and "no soundcards" not in cards:
+        return None
+    _c, pci = sh(["lspci", "-nn"])
+    if not re.search(r"(Audio device|Multimedia audio controller).*\[8086:", pci):
+        return None
+    pkg = SOF.get(distro())
+    cmd = install_cmd([pkg]) if pkg else None
+    return Result(FAIL, _("Your sound chip needs firmware"),
+                  _("Newer laptops have no sound until this small driver file (SOF) is installed. "
+                    "Restart the computer afterwards."),
+                  Fix(_("Install"), cmd, root=True) if cmd else None)
+
+
 recipe(Recipe("sound", "audio-volume-muted-symbolic", _("No sound"),
               _("Speakers, headset, microphone"),
               ["sound", "audio", "speaker", "headset", "mic", "microphone", "volume",
-               "ljud", "högtalare", "mikrofon", "discord"],
-              [services, output, mic], live=lambda: sh(["wpctl", "status"])[1].split("Video")[0]))
+               "ljud", "högtalare", "mikrofon", "discord", "bluetooth", "hdmi", "muffled", "pulseaudio", "firmware"],
+              [services, pulse_conflict, firmware, output, cards_off, bluetooth, mic], live=lambda: sh(["wpctl", "status"])[1].split("Video")[0]))

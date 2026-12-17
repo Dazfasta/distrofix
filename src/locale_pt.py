@@ -439,3 +439,17 @@ T.update({
     'zswap compresses memory before it goes to the swap on your disk – faster, and easier on the SSD.': 'O zswap comprime a memória antes de ela ir para o swap no disco – mais rápido e melhor para o SSD.',
     'Turns zswap on now and at every start (/etc/tmpfiles.d/zswap.conf).': 'Liga o zswap agora e a cada inicialização (/etc/tmpfiles.d/zswap.conf).',
 })
+T.update({
+    '{} is in headset mode – the sound is muffled': '{} está no modo headset – o som fica abafado',
+    "Bluetooth headsets switch to a low-quality mode while their microphone is in use (calls, Discord). High quality turns the headset's microphone off until you switch back.": 'Headsets Bluetooth mudam para um modo de baixa qualidade enquanto o microfone é usado (chamadas, Discord). Alta qualidade desliga o microfone do headset até você voltar.',
+    'High quality': 'Alta qualidade',
+    '{}: high-quality Bluetooth sound': '{}: som Bluetooth em alta qualidade',
+    '{} is turned off': '{} está desligado',
+    'That is why no sound comes out of it (HDMI, USB headsets and docks are often off).': 'Por isso não sai som dele (HDMI, headsets USB e docks muitas vezes ficam desligados).',
+    'Two sound systems are fighting': 'Dois sistemas de som estão brigando',
+    'The old PulseAudio runs next to PipeWire, so programs lose their sound or pick the wrong one.': 'O antigo PulseAudio roda junto com o PipeWire, então os programas perdem o som ou escolhem o dispositivo errado.',
+    'Turn off PulseAudio': 'Desligar PulseAudio',
+    'Turns the old PulseAudio off for good, so only PipeWire plays sound.': 'Desliga o antigo PulseAudio de vez, para que só o PipeWire toque o som.',
+    'Your sound chip needs firmware': 'Seu chip de som precisa de firmware',
+    'Newer laptops have no sound until this small driver file (SOF) is installed. Restart the computer afterwards.': 'Notebooks mais novos não têm som até este pequeno arquivo de driver (SOF) ser instalado. Reinicie o computador depois.',
+})

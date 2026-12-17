@@ -5,7 +5,7 @@
 Distrofix checks your computer, tells you in plain words what's wrong, and fixes it when you press a button.
 It's made for people who are new to Linux – and for everyone who'd rather not google terminal commands.
 
-![Distrofix home](screenshots/home.png)
+![Distrofix – describe the problem, open a card, press a button](docs/demo.gif)
 
 ## What it does
 

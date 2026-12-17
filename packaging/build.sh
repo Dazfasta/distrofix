@@ -58,8 +58,10 @@ URL:       https://github.com/Dazfasta/distrofix
 BuildArch: noarch
 Requires:  python3 >= 3.10
 Requires:  python3-gobject
-Requires:  (gtk4 or typelib-1_0-Gtk-4_0)
-Requires:  (libadwaita or typelib-1_0-Adw-1)
+Requires: (typelib-1_0-Gtk-4_0 if openSUSE-release)
+Requires: (gtk4 or openSUSE-release)
+Requires: (typelib-1_0-Adw-1 if openSUSE-release)
+Requires: (libadwaita or openSUSE-release)
 Recommends: pciutils
 
 %description

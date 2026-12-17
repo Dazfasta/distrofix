@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.8
+
+- **No sound: the tricky cases** (thanks for asking, u/dariargos):
+  - Bluetooth headset stuck in muffled "headset mode" – one click back to high quality
+  - HDMI, USB headset or dock that is switched off – one click turns it on
+  - Old PulseAudio running next to PipeWire – turns it off for good
+  - Newer laptops with no sound card at all – installs the missing sound firmware (SOF)
+- `.rpm` on openSUSE now pulls in everything the app needs
+- Demo GIF in the README
+
 ## 0.1.7
 
 - **zswap** (thanks for the idea, u/tuvaniko): if your swap is on the disk, Distrofix offers to turn on zswap, which compresses memory before it goes to the disk – faster, and easier on the SSD. If zswap and zram are both on, it offers to turn zswap off so memory isn't compressed twice. Works at every start, no bootloader changes.

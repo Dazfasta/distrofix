@@ -439,3 +439,17 @@ T.update({
     'zswap compresses memory before it goes to the swap on your disk – faster, and easier on the SSD.': 'zswap kompresuje pamięć, zanim trafi do swapu na dysku – szybciej i łagodniej dla SSD.',
     'Turns zswap on now and at every start (/etc/tmpfiles.d/zswap.conf).': 'Włącza zswap teraz i przy każdym starcie (/etc/tmpfiles.d/zswap.conf).',
 })
+T.update({
+    '{} is in headset mode – the sound is muffled': '{} jest w trybie zestawu słuchawkowego – dźwięk jest stłumiony',
+    "Bluetooth headsets switch to a low-quality mode while their microphone is in use (calls, Discord). High quality turns the headset's microphone off until you switch back.": 'Słuchawki Bluetooth przechodzą w tryb niskiej jakości, gdy używany jest ich mikrofon (rozmowy, Discord). Wysoka jakość wyłącza mikrofon słuchawek, dopóki nie przełączysz z powrotem.',
+    'High quality': 'Wysoka jakość',
+    '{}: high-quality Bluetooth sound': '{}: dźwięk Bluetooth w wysokiej jakości',
+    '{} is turned off': '{} jest wyłączone',
+    'That is why no sound comes out of it (HDMI, USB headsets and docks are often off).': 'Dlatego nie wydobywa się z niego dźwięk (HDMI, słuchawki USB i stacje dokujące są często wyłączone).',
+    'Two sound systems are fighting': 'Dwa systemy dźwięku się gryzą',
+    'The old PulseAudio runs next to PipeWire, so programs lose their sound or pick the wrong one.': 'Stary PulseAudio działa obok PipeWire, więc programy tracą dźwięk lub wybierają złe urządzenie.',
+    'Turn off PulseAudio': 'Wyłącz PulseAudio',
+    'Turns the old PulseAudio off for good, so only PipeWire plays sound.': 'Wyłącza stary PulseAudio na dobre, żeby dźwięk odtwarzał tylko PipeWire.',
+    'Your sound chip needs firmware': 'Twój układ dźwiękowy potrzebuje firmware',
+    'Newer laptops have no sound until this small driver file (SOF) is installed. Restart the computer afterwards.': 'Nowsze laptopy nie mają dźwięku, dopóki ten mały plik sterownika (SOF) nie zostanie zainstalowany. Potem uruchom komputer ponownie.',
+})

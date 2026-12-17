@@ -439,3 +439,17 @@ T.update({
     'zswap compresses memory before it goes to the swap on your disk – faster, and easier on the SSD.': 'zswap сжимает память перед записью в подкачку на диске – быстрее и бережнее к SSD.',
     'Turns zswap on now and at every start (/etc/tmpfiles.d/zswap.conf).': 'Включает zswap сейчас и при каждом запуске (/etc/tmpfiles.d/zswap.conf).',
 })
+T.update({
+    '{} is in headset mode – the sound is muffled': '{} в режиме гарнитуры – звук глухой',
+    "Bluetooth headsets switch to a low-quality mode while their microphone is in use (calls, Discord). High quality turns the headset's microphone off until you switch back.": 'Bluetooth-наушники переходят в режим низкого качества, пока используется их микрофон (звонки, Discord). Высокое качество выключает микрофон наушников, пока вы не переключитесь обратно.',
+    'High quality': 'Высокое качество',
+    '{}: high-quality Bluetooth sound': '{}: Bluetooth-звук высокого качества',
+    '{} is turned off': '{} выключено',
+    'That is why no sound comes out of it (HDMI, USB headsets and docks are often off).': 'Поэтому из него нет звука (HDMI, USB-гарнитуры и док-станции часто выключены).',
+    'Two sound systems are fighting': 'Две звуковые системы мешают друг другу',
+    'The old PulseAudio runs next to PipeWire, so programs lose their sound or pick the wrong one.': 'Старый PulseAudio работает рядом с PipeWire, поэтому программы теряют звук или выбирают не то устройство.',
+    'Turn off PulseAudio': 'Выключить PulseAudio',
+    'Turns the old PulseAudio off for good, so only PipeWire plays sound.': 'Навсегда выключает старый PulseAudio, чтобы звук воспроизводил только PipeWire.',
+    'Your sound chip needs firmware': 'Звуковому чипу нужна прошивка',
+    'Newer laptops have no sound until this small driver file (SOF) is installed. Restart the computer afterwards.': 'На новых ноутбуках нет звука, пока не установлен этот небольшой файл драйвера (SOF). После этого перезагрузите компьютер.',
+})
