@@ -60,8 +60,8 @@ Distrofix installs for your user only. Remove it again with `./install.sh uninst
 
 ## Languages
 
-English and Swedish. The app follows your system language; change it under ☰ → Settings.
-Translations are welcome – copy `src/locale_sv.py` to `locale_<code>.py` and translate the right-hand side.
+English, German, Spanish, French, Polish, Portuguese, Russian and Swedish. The app follows your system language; change it under ☰ → Settings.
+Missing your language? Copy `src/locale_sv.py` to `locale_<code>.py`, translate the right-hand side and open a pull request.
 
 ## Settings
 
