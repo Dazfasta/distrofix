@@ -453,3 +453,4 @@ T.update({
     'Your sound chip needs firmware': "Ta puce son a besoin d'un firmware",
     'Newer laptops have no sound until this small driver file (SOF) is installed. Restart the computer afterwards.': "Les portables récents n'ont pas de son tant que ce petit fichier de pilote (SOF) n'est pas installé. Redémarre l'ordinateur ensuite.",
 })
+T.update({'Undo': 'Annuler'})

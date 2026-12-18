@@ -117,7 +117,8 @@ ZSWAP = "/sys/module/zswap/parameters/enabled"
 def _zswap_fix(label, on, explain):
     v = "Y" if on else "N"
     return Fix(label, ["sh", "-c", f"echo {v} > {ZSWAP} && "
-                       f"printf 'w {ZSWAP} - - - - {v}\\n' > /etc/tmpfiles.d/zswap.conf"], root=True, explain=explain)
+                       f"printf 'w {ZSWAP} - - - - {v}\\n' > /etc/tmpfiles.d/zswap.conf"], root=True, explain=explain,
+               undo=["sh", "-c", f"echo {'N' if on else 'Y'} > {ZSWAP}; rm -f /etc/tmpfiles.d/zswap.conf"])
 
 
 def zswap():

@@ -24,7 +24,7 @@ FEEDBACK_URL = "https://github.com/Dazfasta/distrofix/issues/new"
 DONATE_URL = ""                 # e.g. GitHub Sponsors / Ko-fi – the Donate button appears when this is set
 APP_ID = "io.github.dazfasta.Distrofix"
 APP_NAME = "Distrofix"
-VERSION = "0.1.8"
+VERSION = "0.1.9"
 HERE = os.path.dirname(os.path.abspath(__file__))
 ICONS = {core.OK: "object-select-symbolic", core.WARN: "dialog-warning-symbolic",
          core.FAIL: "dialog-error-symbolic", core.INFO: "dialog-information-symbolic"}
@@ -69,6 +69,9 @@ def cli(argv):
 if __name__ == "__main__" and any(a in sys.argv for a in ("--check", "--list", "--notify")):
     sys.exit(cli(sys.argv))
 
+# Draw with the CPU (cairo) unless you choose otherwise: for a small, mostly still window it is just as
+# smooth, and it saves ~250 MB of memory that the GPU driver otherwise maps into the app.
+os.environ.setdefault("GSK_RENDERER", "cairo")
 import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
@@ -658,10 +661,23 @@ class Window(Adw.ApplicationWindow):
         dlg.present(self)
 
         def work():
+            undo = core.prepare_undo(fix) if not getattr(fix, "is_undo", False) else None
             ok, out = core.run_fix_stream(fix, lambda f, l: GLib.idle_add(dlg.update, f, l))
             GLib.idle_add(dlg.finish, ok, out)
-            GLib.idle_add(self.toast.add_toast, Adw.Toast(title=_("Fixed") if ok else _("That didn't work")))
+            GLib.idle_add(self.done_toast, ok, undo, fix, r, page)
         threading.Thread(target=work, daemon=True).start()
+
+    def done_toast(self, ok, undo, fix, r, page):
+        """'Fixed' – with an Undo button for 15 seconds when the change can be reversed."""
+        t = Adw.Toast(title=_("Fixed") if ok else _("That didn't work"))
+        if ok and undo:
+            t.set_button_label(_("Undo"))
+            t.set_timeout(15)
+            u = core.Fix(_("Undo"), undo, root=fix.root)
+            u.is_undo = True
+            t.connect("button-clicked", lambda *_a: self.start_fix(u, r, page))
+        self.toast.add_toast(t)
+        return False
 
     def refresh(self, r, page):
         if getattr(page, "_all", False):

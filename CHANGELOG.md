@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.9
+
+- **Undo** – after a fix, the "Fixed" message has an **Undo** button for 15 seconds whenever the change
+  can be reversed: volume, mute, sound device, sound card mode, services, Wi-Fi and Bluetooth, the clock
+  setting, apps from Flathub, newly installed packages, zswap and PulseAudio. Restarts, firmware and
+  repairs can't be undone, so they show no button.
+- **Lighter:** the window uses about a quarter of the memory (≈ 340 → 90 MB)
+
 ## 0.1.8
 
 - **No sound: the tricky cases** (thanks for asking, u/dariargos):

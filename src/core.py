@@ -20,6 +20,7 @@ class Fix:
     explain: str = ""          # shown before running, in plain words
     confirm: bool = True       # False = harmless (open a website/app), run without asking
     action: str = ""           # in-app flow instead of a command (e.g. "bios")
+    undo: list | None = None   # command that reverses it; None = work it out (prepare_undo), [] = no undo
 
 
 @dataclass
@@ -190,6 +191,76 @@ def run_fix_stream(fix, on_update):
             buf += ch
     p.wait()
     return p.returncode == 0, "\n".join(log)
+
+
+# ---------- undo ----------
+REMOVE = {"pacman": ["pacman", "-R", "--noconfirm"], "apt-get": ["apt-get", "remove", "-y"],
+          "dnf": ["dnf", "remove", "-y"], "zypper": ["zypper", "--non-interactive", "remove"]}
+
+
+def _installed(pkg):
+    for tool, args in (("pacman", ["pacman", "-Q", pkg]), ("dpkg-query", ["dpkg-query", "-W", "-f=${Status}", pkg]),
+                       ("rpm", ["rpm", "-q", pkg])):
+        if have(tool):
+            code, out = sh(args)
+            return code == 0 and ("installed" in out if tool == "dpkg-query" else True)
+    return True        # can't tell: never offer to remove it
+
+
+def _default_ids():
+    ids = []
+    for t in ("@DEFAULT_AUDIO_SINK@", "@DEFAULT_AUDIO_SOURCE@"):
+        m = re.search(r"^id (\d+)", sh(["wpctl", "inspect", t])[1])
+        if m:
+            ids.append(m.group(1))
+    return ids
+
+
+def prepare_undo(fix):
+    """Called just before a fix runs. -> the command that puts things back, or None.
+    Only for changes that can be reversed safely; reboots, firmware and repairs have no undo."""
+    if fix.undo is not None:
+        return fix.undo or None
+    c = list(fix.cmd)
+    if not c:
+        return None
+    if c[:2] == ["wpctl", "set-mute"]:
+        return ["wpctl", "set-mute", c[2], "1" if c[3] == "0" else "0"]
+    if c[:2] == ["wpctl", "set-volume"]:
+        m = re.search(r"Volume:\s*([\d.]+)", sh(["wpctl", "get-volume", c[2]])[1])
+        return ["wpctl", "set-volume", c[2], m.group(1)] if m else None
+    if c[:2] == ["wpctl", "set-default"]:
+        ids = _default_ids()
+        return ["sh", "-c", "; ".join(f"wpctl set-default {i}" for i in ids)] if ids else None
+    if c[:2] == ["wpctl", "set-profile"]:
+        import json
+        try:
+            for o in json.loads(sh(["pw-dump", c[2]])[1] or "[]"):
+                cur = ((o.get("info") or {}).get("params") or {}).get("Profile") or []
+                if cur:
+                    return ["wpctl", "set-profile", c[2], str(cur[0].get("index"))]
+        except ValueError:
+            pass
+        return None
+    if c[0] == "systemctl" and "enable" in c:
+        return [("disable" if x == "enable" else x) for x in c]
+    if c[:3] == ["timedatectl", "set-local-rtc", "1"]:
+        return ["timedatectl", "set-local-rtc", "0", "--adjust-system-clock"]
+    if c[:2] == ["rfkill", "unblock"]:
+        return ["rfkill", "block"] + c[2:]
+    if c[:3] == ["nmcli", "radio", "wifi"] and c[3:] == ["on"]:
+        return ["nmcli", "radio", "wifi", "off"]
+    if c[:3] == ["bluetoothctl", "power", "on"]:
+        return ["bluetoothctl", "power", "off"]
+    if c[:2] == ["flatpak", "install"]:
+        refs = [x for x in c[2:] if not x.startswith("-") and x not in ("flathub",)]
+        scope = ["--user"] if "--user" in c else []
+        return ["flatpak", "uninstall", "-y"] + scope + refs if refs else None
+    base = INSTALL.get(distro())
+    if base and c[:len(base)] == base:
+        new = [p for p in c[len(base):] if not _installed(p)]
+        return REMOVE[base[0]] + new if new else None
+    return None
 
 
 def human(nbytes):

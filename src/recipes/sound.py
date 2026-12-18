@@ -166,7 +166,8 @@ def pulse_conflict():
                   _("The old PulseAudio runs next to PipeWire, so programs lose their sound or pick the wrong one."),
                   Fix(_("Turn off PulseAudio"), ["sh", "-c", "systemctl --user mask --now pulseaudio.service "
                                                  "pulseaudio.socket; systemctl --user restart pipewire-pulse"],
-                      explain=_("Turns the old PulseAudio off for good, so only PipeWire plays sound.")))
+                      explain=_("Turns the old PulseAudio off for good, so only PipeWire plays sound."),
+                      undo=["systemctl", "--user", "unmask", "pulseaudio.service", "pulseaudio.socket"]))
 
 
 SOF = {"arch": "sof-firmware", "fedora": "alsa-sof-firmware", "debian": "firmware-sof-signed", "suse": "sof-firmware"}
