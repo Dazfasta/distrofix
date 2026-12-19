@@ -21,7 +21,7 @@ def spinner(**kw):
 
 
 FEEDBACK_URL = "https://github.com/Dazfasta/distrofix/issues/new"
-DONATE_URL = ""                 # e.g. GitHub Sponsors / Ko-fi – the Donate button appears when this is set
+DONATE_URL = "https://ko-fi.com/dazfasta"                 # e.g. GitHub Sponsors / Ko-fi – the Donate button appears when this is set
 APP_ID = "io.github.dazfasta.Distrofix"
 APP_NAME = "Distrofix"
 VERSION = "0.1.9"
