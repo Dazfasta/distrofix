@@ -20,11 +20,12 @@ def spinner(**kw):
     return Adw.Spinner(**kw) if hasattr(Adw, "Spinner") else Gtk.Spinner(spinning=True, **kw)
 
 
-FEEDBACK_URL = "https://github.com/Dazfasta/distrofix/issues/new"
+FEEDBACK_URL = "https://docs.google.com/forms/d/e/1FAIpQLSe7X_HzXuIap6lzgyjodCYf02c7m1qS-5pnpk7knbPGpCjZXg/formResponse"   # the shared inbox
+FEEDBACK_FIELDS = ('entry.508560297', 'entry.200887520', 'entry.988882601')     # text, contact, app + system
 DONATE_URL = "https://ko-fi.com/dazfasta"                 # e.g. GitHub Sponsors / Ko-fi – the Donate button appears when this is set
 APP_ID = "io.github.dazfasta.Distrofix"
 APP_NAME = "Distrofix"
-VERSION = "0.1.9"
+VERSION = "0.2.0"
 HERE = os.path.dirname(os.path.abspath(__file__))
 ICONS = {core.OK: "object-select-symbolic", core.WARN: "dialog-warning-symbolic",
          core.FAIL: "dialog-error-symbolic", core.INFO: "dialog-information-symbolic"}
@@ -75,7 +76,7 @@ os.environ.setdefault("GSK_RENDERER", "cairo")
 import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw, Gdk, Gio, GLib, Gtk
+from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango
 
 CSS = """
 .tile { border-radius: 14px; padding: 10px; }
@@ -97,6 +98,81 @@ def apply_theme(name):
     sm = Adw.StyleManager.get_default()
     sm.set_color_scheme({"light": Adw.ColorScheme.FORCE_LIGHT, "dark": Adw.ColorScheme.FORCE_DARK}
                         .get(name, Adw.ColorScheme.DEFAULT))
+
+
+def send_feedback(text, contact, info):
+    """Posts the text to the inbox. Raises if it didn't get through."""
+    import urllib.parse, urllib.request
+    data = urllib.parse.urlencode(dict(zip(FEEDBACK_FIELDS, (text, contact, info)))).encode()
+    with urllib.request.urlopen(urllib.request.Request(FEEDBACK_URL, data, {"User-Agent": "Distrofix"}), timeout=20) as r:
+        if r.status != 200:
+            raise OSError(r.status)
+
+
+def feedback_dialog(parent, title, extra="", sent=None):
+    """Write and send, right here - no account needed. Everything that is sent along is shown in the window."""
+    try:
+        with open("/etc/os-release") as f:
+            name = next(x.split("=", 1)[1].strip().strip('"') for x in f if x.startswith("PRETTY_NAME="))
+    except (OSError, StopIteration):
+        name = "Linux"
+    info = f"Distrofix {VERSION} · {name} · {os.environ.get('XDG_CURRENT_DESKTOP', '?')}"
+    d = Adw.Dialog(title=title, content_width=460)
+    tv = Adw.ToolbarView()
+    tv.add_top_bar(Adw.HeaderBar())
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_start=18, margin_end=18, margin_top=6, margin_bottom=18)
+    box.append(Gtk.Label(label=_("What is good, what is wrong, or what do you miss?"), wrap=True, xalign=0))
+    text = Gtk.TextView(wrap_mode=Gtk.WrapMode.WORD_CHAR, top_margin=10, bottom_margin=10, left_margin=10, right_margin=10,
+                        accepts_tab=False)
+    box.append(Gtk.ScrolledWindow(child=text, height_request=130, css_classes=["card"], overflow=Gtk.Overflow.HIDDEN))
+    contact = Gtk.Entry(placeholder_text=_("Email or Discord, if you want an answer (optional)"))
+    box.append(contact)
+    box.append(Gtk.Label(label=_("Also sent: {}").format(info), wrap=True, xalign=0, css_classes=["dim-label", "caption"]))
+    if extra:
+        more = Gtk.Label(label=extra, wrap=True, wrap_mode=Pango.WrapMode.WORD_CHAR, xalign=0, yalign=0, selectable=True,
+                         focusable=False, css_classes=["dim-label", "caption"], margin_start=10, margin_end=10, margin_top=8,
+                         margin_bottom=8)
+        box.append(Gtk.ScrolledWindow(child=more, height_request=120, hscrollbar_policy=Gtk.PolicyType.NEVER, css_classes=["card"]))
+    err = Gtk.Label(wrap=True, xalign=0, css_classes=["error"], visible=False)
+    box.append(err)
+    send = Gtk.Button(label=_("Send"), css_classes=["suggested-action", "pill"], halign=Gtk.Align.CENTER, sensitive=False)
+    box.append(send)
+    tv.set_content(box)
+    d.set_child(tv)
+    buf = text.get_buffer()
+
+    def written():
+        return buf.get_text(buf.get_start_iter(), buf.get_end_iter(), False).strip()
+    buf.connect("changed", lambda *_a: send.set_sensitive(bool(written())))
+
+    def done(ok):
+        if ok:
+            d.close()
+            if sent:
+                sent(_("Thank you! Your feedback has been sent"))
+        else:
+            err.set_label(_("Couldn't send – check your internet connection"))
+            err.set_visible(True)
+            send.set_sensitive(True)
+        return False
+
+    def go(_b):
+        send.set_sensitive(False)
+        err.set_visible(False)
+        msg, who = written()[:5000] + ("\n\n" + extra if extra else ""), contact.get_text().strip()[:200]
+
+        def work():
+            try:
+                send_feedback(msg, who, info)
+                ok = True
+            except Exception:
+                ok = False
+            GLib.idle_add(done, ok)
+        threading.Thread(target=work, daemon=True).start()
+    send.connect("clicked", go)
+    d.present(parent)
+    text.grab_focus()
+    return d
 
 
 class ProgressDialog(Adw.Dialog):
@@ -479,7 +555,7 @@ class Window(Adw.ApplicationWindow):
                 st = Adw.StatusPage(icon_name="object-select-symbolic", title=_("Everything looks fine"),
                                     description=_("No problems found."))
                 b = Gtk.Button(label=_("Report a problem"), halign=Gtk.Align.CENTER, css_classes=["pill"],
-                               tooltip_text=_("Something is still wrong? Opens GitHub with your system info filled in. "
+                               tooltip_text=_("Something is still wrong? Sends your system info along. "
                                               "You see everything before it is sent."))
                 b.connect("clicked", lambda _b: self.open_report(None, []))
                 st.set_child(b)
@@ -509,18 +585,18 @@ class Window(Adw.ApplicationWindow):
     # ---------- report a problem ----------
     def report_group(self, recipe, results):
         g = Adw.PreferencesGroup()
-        sub = _("Opens GitHub with your system info filled in. You see everything before it is sent.")
+        sub = _("Sends your system info along. You see everything before it is sent.")
         row = Adw.ActionRow(title=_("Still not working? Report a problem"), subtitle=sub, activatable=True, tooltip_text=sub)
         row.add_prefix(Gtk.Image(icon_name="mail-send-symbolic"))
-        row.add_suffix(Gtk.Image(icon_name="insert-link-symbolic"))
         row.connect("activated", lambda _r: self.open_report(recipe, results))
         g.add(row)
         return g
 
     def open_report(self, recipe, results):
         def work():
-            u = report.url(VERSION, recipe, results)   # lspci etc. – off the main thread
-            GLib.idle_add(lambda: Gtk.UriLauncher(uri=u).launch(self, None, None, None) and False)
+            extra = report.text(VERSION, recipe, results)   # lspci etc. – off the main thread
+            GLib.idle_add(lambda: feedback_dialog(self, _("Report a problem"), extra,
+                                                  lambda m: self.toast.add_toast(Adw.Toast(title=m, timeout=4))) and False)
         threading.Thread(target=work, daemon=True).start()
 
     def summary(self, n):
@@ -786,8 +862,12 @@ class App(Adw.Application):
         for icon, title, sub, url in links:
             row = Adw.ActionRow(title=title, subtitle=sub, activatable=True, tooltip_text=sub)
             row.add_prefix(Gtk.Image(icon_name=icon))
-            row.add_suffix(Gtk.Image(icon_name="insert-link-symbolic"))
-            row.connect("activated", lambda _r, u=url: Gtk.UriLauncher(uri=u).launch(win, None, None, None))
+            if url == FEEDBACK_URL:
+                row.connect("activated", lambda _r: feedback_dialog(
+                    dlg, _("Send feedback"), sent=lambda m: dlg.add_toast(Adw.Toast(title=m, timeout=4))))
+            else:
+                row.add_suffix(Gtk.Image(icon_name="insert-link-symbolic"))
+                row.connect("activated", lambda _r, u=url: Gtk.UriLauncher(uri=u).launch(win, None, None, None))
             about.add(row)
         page.add(about)
         dlg.present(win)

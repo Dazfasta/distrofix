@@ -425,8 +425,8 @@ T.update({
 })
 T.update({
     'Report a problem': 'Zgłoś problem',
-    'Something is still wrong? Opens GitHub with your system info filled in. You see everything before it is sent.': 'Coś nadal nie działa? Otwiera GitHub z wypełnionymi danymi systemu. Widzisz wszystko przed wysłaniem.',
-    'Opens GitHub with your system info filled in. You see everything before it is sent.': 'Otwiera GitHub z wypełnionymi danymi systemu. Widzisz wszystko przed wysłaniem.',
+    'Something is still wrong? Sends your system info along. You see everything before it is sent.': 'Coś nadal nie działa? Dane systemu zostaną dołączone. Widzisz wszystko przed wysłaniem.',
+    'Sends your system info along. You see everything before it is sent.': 'Dane systemu zostaną dołączone. Widzisz wszystko przed wysłaniem.',
     'Still not working? Report a problem': 'Nadal nie działa? Zgłoś problem',
 })
 T.update({
@@ -454,3 +454,11 @@ T.update({
     'Newer laptops have no sound until this small driver file (SOF) is installed. Restart the computer afterwards.': 'Nowsze laptopy nie mają dźwięku, dopóki ten mały plik sterownika (SOF) nie zostanie zainstalowany. Potem uruchom komputer ponownie.',
 })
 T.update({'Undo': 'Cofnij'})
+T.update({
+    'What is good, what is wrong, or what do you miss?': 'Co jest dobre, co nie działa, czego brakuje?',
+    'Email or Discord, if you want an answer (optional)': 'E-mail lub Discord, jeśli chcesz odpowiedzi (opcjonalnie)',
+    'Also sent: {}': 'Wysyłane także: {}',
+    'Send': 'Wyślij',
+    'Thank you! Your feedback has been sent': 'Dziękujemy! Opinia została wysłana',
+    "Couldn't send – check your internet connection": 'Nie udało się wysłać – sprawdź internet',
+})

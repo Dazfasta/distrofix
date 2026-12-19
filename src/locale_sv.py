@@ -363,8 +363,8 @@ T.update({
 })
 T.update({
     'Report a problem': 'Rapportera ett problem',
-    'Something is still wrong? Opens GitHub with your system info filled in. You see everything before it is sent.': 'Är något fortfarande fel? Öppnar GitHub med din systeminfo ifylld. Du ser allt innan det skickas.',
-    'Opens GitHub with your system info filled in. You see everything before it is sent.': 'Öppnar GitHub med din systeminfo ifylld. Du ser allt innan det skickas.',
+    'Something is still wrong? Sends your system info along. You see everything before it is sent.': 'Är något fortfarande fel? Din systeminfo skickas med. Du ser allt innan det skickas.',
+    'Sends your system info along. You see everything before it is sent.': 'Din systeminfo skickas med. Du ser allt innan det skickas.',
     'Still not working? Report a problem': 'Funkar det fortfarande inte? Rapportera problemet',
 })
 T.update({
@@ -392,3 +392,11 @@ T.update({
     'Newer laptops have no sound until this small driver file (SOF) is installed. Restart the computer afterwards.': 'Nyare laptops har inget ljud förrän den här lilla drivrutinsfilen (SOF) är installerad. Starta om datorn efteråt.',
 })
 T.update({'Undo': 'Ångra'})
+T.update({
+    'What is good, what is wrong, or what do you miss?': 'Vad är bra, vad är fel, eller vad saknar du?',
+    'Email or Discord, if you want an answer (optional)': 'Mejl eller Discord, om du vill ha svar (frivilligt)',
+    'Also sent: {}': 'Skickas med: {}',
+    'Send': 'Skicka',
+    'Thank you! Your feedback has been sent': 'Tack! Din feedback är skickad',
+    "Couldn't send – check your internet connection": 'Kunde inte skicka – kolla internet',
+})

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0
+
+- **Feedback inside the app:** write what is good, wrong or missing and press Send. No account needed (Settings → Send feedback)
+- **Report a problem** works the same way now: no more GitHub page. Your system info and what Distrofix found are shown in the
+  window before anything is sent, with your user name removed.
+- **Donate:** Distrofix is free. If you want to give something back, there is a Donate row in Settings.
+
 ## 0.1.9
 
 - **Undo** – after a fix, the "Fixed" message has an **Undo** button for 15 seconds whenever the change

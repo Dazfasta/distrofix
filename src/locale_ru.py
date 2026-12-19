@@ -425,8 +425,8 @@ T.update({
 })
 T.update({
     'Report a problem': 'Сообщить о проблеме',
-    'Something is still wrong? Opens GitHub with your system info filled in. You see everything before it is sent.': 'Что-то всё ещё не так? Откроет GitHub с уже заполненными данными о системе. Вы увидите всё перед отправкой.',
-    'Opens GitHub with your system info filled in. You see everything before it is sent.': 'Откроет GitHub с уже заполненными данными о системе. Вы увидите всё перед отправкой.',
+    'Something is still wrong? Sends your system info along. You see everything before it is sent.': 'Что-то всё ещё не так? Данные о системе отправляются вместе с сообщением. Вы увидите всё перед отправкой.',
+    'Sends your system info along. You see everything before it is sent.': 'Данные о системе отправляются вместе с сообщением. Вы увидите всё перед отправкой.',
     'Still not working? Report a problem': 'Всё ещё не работает? Сообщите о проблеме',
 })
 T.update({
@@ -454,3 +454,11 @@ T.update({
     'Newer laptops have no sound until this small driver file (SOF) is installed. Restart the computer afterwards.': 'На новых ноутбуках нет звука, пока не установлен этот небольшой файл драйвера (SOF). После этого перезагрузите компьютер.',
 })
 T.update({'Undo': 'Отменить'})
+T.update({
+    'What is good, what is wrong, or what do you miss?': 'Что хорошо, что не так или чего не хватает?',
+    'Email or Discord, if you want an answer (optional)': 'Почта или Discord, если нужен ответ (необязательно)',
+    'Also sent: {}': 'Также отправляется: {}',
+    'Send': 'Отправить',
+    'Thank you! Your feedback has been sent': 'Спасибо! Ваш отзыв отправлен',
+    "Couldn't send – check your internet connection": 'Не удалось отправить – проверьте интернет',
+})
