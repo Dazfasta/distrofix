@@ -3,7 +3,7 @@ T = {
     # app
     "What's wrong?": "Vad krånglar?",
     "Pick a problem. The app checks your computer and shows what to do – no terminal needed.":
-        "Välj ett problem. Appen kollar datorn och visar vad som ska göras – ingen terminal behövs.",
+        "Välj ett problem. Appen kontrollerar datorn och visar vad som ska göras – ingen terminal behövs.",
     "Describe it, e.g. \"no sound in Discord\"…": "Beskriv det, t.ex. \"inget ljud i Discord\"…",
     "Check again": "Kolla igen", "Checking your computer…": "Kollar datorn…",
     "Found {} problem(s)": "Hittade {} problem", "Everything looks fine": "Allt ser bra ut",
@@ -11,8 +11,8 @@ T = {
         "Tryck på en knapp för att fixa. Inget ändras förrän du gör det.",
     "Command:": "Kommando:", "This needs your password.": "Det här kräver ditt lösenord.",
     "Cancel": "Avbryt", "That didn't work": "Det gick inte", "Unknown error": "Okänt fel", "OK": "OK",
-    "Could not run a check": "En kontroll gick inte att köra",
-    "pkexec is missing, so admin fixes can't run.": "pkexec saknas, så admin-fixar kan inte köras.",
+    "Could not run a check": "En kontroll kunde inte köras",
+    "pkexec is missing, so admin fixes can't run.": "pkexec saknas, så åtgärder som kräver administratör kan inte köras.",
     # sound
     "No sound": "Inget ljud", "Speakers, headset, microphone": "Högtalare, headset, mikrofon",
     "Restart sound": "Starta om ljudet",
@@ -20,7 +20,7 @@ T = {
         "Startar om ljudsystemet. Ljudet försvinner en sekund.",
     "PipeWire tools are not installed": "PipeWire-verktygen är inte installerade",
     "Your system has no 'wpctl', so it probably doesn't use PipeWire. Most modern distros use PipeWire for sound.":
-        "Systemet saknar 'wpctl', så det använder troligen inte PipeWire. De flesta moderna distar använder PipeWire.",
+        "Systemet saknar 'wpctl', så det använder troligen inte PipeWire. De flesta moderna distributioner använder PipeWire.",
     "The sound system is not running": "Ljudsystemet körs inte", "Not running: {}": "Körs inte: {}",
     "The sound system is running": "Ljudsystemet körs",
     "No speakers or headphones found": "Inga högtalare eller hörlurar hittades",
@@ -95,7 +95,7 @@ T.update({
         "/dev/input/{} går inte att läsa för din användare. Oftast löser Steams udev-regler det (paketet 'steam-devices' eller 'game-devices-udev').",
     # drivers
     "Drivers & firmware": "Drivrutiner & firmware", "Missing drivers, firmware updates": "Saknade drivrutiner, firmware-uppdateringar",
-    "Installed from your distro's official repositories.": "Installeras från din distros officiella förråd.",
+    "Installed from your distro's official repositories.": "Installeras från din distributions officiella förråd.",
     "NVIDIA driver is installed ({})": "NVIDIA-drivrutinen är installerad ({})",
     "Without NVIDIA's driver, games run very slowly and DLSS/ray tracing don't work.":
         "Utan NVIDIAs drivrutin går spel väldigt segt och DLSS/ray tracing fungerar inte.",
@@ -129,7 +129,7 @@ T.update({
     "{} firmware update(s) available": "{} firmware-uppdatering(ar) finns",
 })
 T["This card is older than GTX 16xx, so it needs NVIDIA's legacy driver. Search your distro's wiki for \"NVIDIA legacy driver\"."] = \
-    "Kortet är äldre än GTX 16xx och behöver NVIDIAs äldre drivrutin (legacy). Sök på \"NVIDIA legacy driver\" i din distros wiki."
+    "Kortet är äldre än GTX 16xx och behöver NVIDIAs äldre drivrutin (legacy). Sök på \"NVIDIA legacy driver\" i din distributions wiki."
 T.update({
     # yesterday
     "It worked yesterday": "Det fungerade igår", "See what changed and undo it": "Se vad som ändrats och backa",
@@ -142,7 +142,7 @@ T.update({
     "Restart now": "Starta om nu", "Restarts the computer. Save your work first.": "Startar om datorn. Spara ditt arbete först.",
     "Restart to finish updating": "Starta om för att slutföra uppdateringen",
     "Updated since you last started the computer: {}": "Uppdaterat sedan datorn startades: {}",
-    "Update history isn't supported on this distro yet": "Uppdateringshistorik stöds inte på den här distron än",
+    "Update history isn't supported on this distro yet": "Uppdateringshistorik stöds inte på den här distributionen än",
     "Nothing was updated in the last {} days": "Inget uppdaterades de senaste {} dagarna",
     "So an update probably isn't the cause.": "Så en uppdatering är troligen inte orsaken.",
     "{} updated: {} → {}": "{} uppdaterad: {} → {}", "{} installed ({})": "{} installerad ({})",
@@ -159,7 +159,7 @@ T.update({
     "No Steam game closed right after starting this week": "Inget Steam-spel stängdes direkt efter start den här veckan",
     "Closed after {:.0f} seconds – it probably crashed while starting. Try another Proton version: right-click the game → Properties → Compatibility.":
         "Stängdes efter {:.0f} sekunder – kraschade troligen vid start. Prova en annan Proton-version: högerklicka spelet → Egenskaper → Kompatibilitet.",
-    "What works for others: https://www.protondb.com/app/{}": "Vad som funkar för andra: https://www.protondb.com/app/{}",
+    "What works for others: https://www.protondb.com/app/{}": "Vad som fungerar för andra: https://www.protondb.com/app/{}",
     "{} crashed at start ({}×)": "{} kraschade vid start ({}×)",
     "{} crashed {} time(s) this week": "{} kraschade {} gång(er) den här veckan",
     "A Windows game (through Wine/Proton) crashed. Updating the game or trying another Proton/Wine version often helps.":
@@ -189,7 +189,7 @@ T.update({
         "Stänger av split-lock-pausen, precis som SteamOS.",
     "Open-file limit is low ({})": "Gränsen för öppna filer är låg ({})",
     "Wine/Proton's 'esync' needs a high limit. Most distros fixed this – update your system.":
-        "Wine/Protons 'esync' behöver en hög gräns. De flesta distar har fixat det – uppdatera systemet.",
+        "Wine/Protons 'esync' behöver en hög gräns. De flesta distributioner har fixat det – uppdatera systemet.",
     "GameMode is installed": "GameMode är installerat", "GameMode isn't installed": "GameMode är inte installerat",
     "GameMode gives games full CPU power while they run.": "GameMode ger spel full processorkraft medan de körs.",
     "Installs GameMode from the official repositories.": "Installerar GameMode från de officiella förråden.",
@@ -207,11 +207,11 @@ T.update({
     "Firewall is off": "Brandväggen är av", "Firewall is on": "Brandväggen är på", "Fix sleep": "Fixa viloläget",
     "Fortnite and other EAC games": "Fortnite och andra EAC-spel", "Hotels, trains and cafés often show a login page first.": "Hotell, tåg och kaféer visar ofta en inloggningssida först.",
     "IOMMU is in passthrough mode": "IOMMU är i passthrough-läge", "IOMMU is off": "IOMMU är av", "IOMMU is on": "IOMMU är på",
-    "Install 'ufw' (or your distro's firewall) if you use public Wi-Fi.": "Installera 'ufw' (eller din distros brandvägg) om du använder offentligt Wi-Fi.",
+    "Install 'ufw' (or your distro's firewall) if you use public Wi-Fi.": "Installera 'ufw' (eller din distributions brandvägg) om du använder offentligt Wi-Fi.",
     "Install Timeshift": "Installera Timeshift", "Install {}": "Installera {}",
     "Installs Timeshift. Open it afterwards to pick where snapshots go.": "Installerar Timeshift. Öppna det efteråt och välj var ögonblicksbilderna sparas.",
     "Installs all updates. It can take a few minutes – don't turn off the computer. Restart afterwards if the kernel or drivers were updated.": "Installerar alla uppdateringar. Det kan ta några minuter – stäng inte av datorn. Starta om efteråt om kernel eller drivrutiner uppdaterades.",
-    "Installs from Flathub, the Linux app store.": "Installeras från Flathub, Linux appbutik.", "Instead of {}: {}": "Istället för {}: {}",
+    "Installs from Flathub, the Linux app store.": "Installeras från Flathub, Linux appbutik.", "Instead of {}: {}": "I stället för {}: {}",
     "Internet & Bluetooth": "Internet & Bluetooth", "Internet works": "Internet fungerar",
     "It turns on by itself when Linux starts with Secure Boot.": "Det slås på av sig självt när Linux startar med Secure Boot.",
     "Kernel lockdown is off": "Kernel lockdown är av", "Kernel lockdown is on": "Kernel lockdown är på",
@@ -231,7 +231,7 @@ T.update({
     "Safety & updates": "Säkerhet & uppdateringar", "Search": "Sök", "Secure Boot is off": "Secure Boot är av", "Secure Boot is on": "Secure Boot är på",
     "Sleep & wake": "Vila & väckning",
     "Snapshots let you roll the whole system back if an update breaks it. Timeshift is the easiest.": "Med ögonblicksbilder kan du backa hela systemet om en uppdatering förstör något. Timeshift är enklast.",
-    "Some laptops have a Wi-Fi key or switch – it may also be blocked in software.": "Vissa laptops har en Wi-Fi-knapp eller -brytare – det kan också vara blockerat i mjukvaran.",
+    "Some bärbara datorer have a Wi-Fi key or switch – it may also be blocked in software.": "Vissa bärbara datorer har en Wi-Fi-knapp eller -brytare – det kan också vara blockerat i mjukvaran.",
     "Start it": "Starta den", "System is up to date": "Systemet är uppdaterat", "System snapshots are available ({})": "Ögonblicksbilder finns ({})",
     "TPM 2.0 chip found": "TPM 2.0-chip hittat",
     "Tells the NVIDIA driver to save graphics memory before sleeping and turns on NVIDIA's sleep helpers. Restart afterwards.": "Får NVIDIA-drivrutinen att spara grafikminnet innan vila och slår på NVIDIAs vilohjälpare. Starta om efteråt.",
@@ -264,8 +264,8 @@ T.update({
     "Finished.": "Färdigt.", "Settings": "Inställningar", "About {}": "Om {}", "Menu": "Meny",
     "This takes a few seconds.": "Det tar några sekunder.",
     "press a button to fix it. Nothing changes until you do.": "tryck på en knapp för att fixa. Inget ändras förrän du gör det.",
-    "Fixed": "Fixat", "General": "Allmänt", "Appearance": "Utseende", "Follow system": "Följ systemet",
-    "Light": "Ljust", "Dark": "Mörkt", "Style": "Stil", "Language": "Språk",
+    "Fixed": "Fixat", "General": "Allmänt", "Appearance": "Utseende", "Follow the device": "Följ enheten",
+    "On": "På", "Off": "Av", "Dark mode": "Mörkt läge", "Language": "Språk",
     "Restart the app to change language": "Starta om appen för att byta språk", "Restart": "Starta om",
     "Background check": "Bakgrundskoll",
     "Once a day the app checks your computer quietly and sends a notification only if something is wrong.":
@@ -319,7 +319,7 @@ T.update({
     "Most Linux apps – Discord, Spotify, OBS, Steam – are on Flathub.": "De flesta Linux-appar – Discord, Spotify, OBS, Steam – finns på Flathub.",
     "Video and music formats are installed": "Video- och musikformat är installerade",
     "Some videos and music won't play": "Vissa videor och låtar går inte att spela",
-    "Formats like MP4 (H.264) and MP3 need extra codecs that most distros leave out.": "Format som MP4 (H.264) och MP3 behöver extra codecs som de flesta distros inte har med.",
+    "Formats like MP4 (H.264) and MP3 need extra codecs that most distros leave out.": "Format som MP4 (H.264) och MP3 behöver extra codecs som de flesta distributioner inte har med.",
     "Install codecs": "Installera codecs", "Installs the missing video and music formats.": "Installerar de video- och musikformat som saknas.",
     "Steam is installed": "Steam är installerat", "Steam isn't installed": "Steam är inte installerat",
     "Thousands of Windows games run on Linux through Steam.": "Tusentals Windows-spel fungerar på Linux via Steam.",
@@ -341,7 +341,7 @@ T.update({
 })
 T.update({"Help make Distrofix better": "Hjälp till att göra Distrofix bättre", "Send feedback": "Lämna feedback",
           "Tell us what's missing or what didn't work": "Berätta vad som saknas eller inte fungerade",
-          "Donate": "Donera", "Distrofix is free – a small gift keeps it going": "Distrofix är gratis – en liten gåva håller den igång"})
+          "Donate": "Donera", "Distrofix is free – a small gift keeps it going": "Distrofix är gratis – en liten gåva hjälper appen att leva vidare"})
 T.update({
     "Distrofix {} is available": "Distrofix {} finns",
     "Update": "Uppdatera",
@@ -358,14 +358,14 @@ T.update({
     "Asks GitHub right now if there is a newer Distrofix": "Frågar GitHub direkt om det finns en nyare Distrofix",
 })
 T.update({
-    "Free and open, and comes with most distros.": "Gratis och fri, och följer med de flesta distar.",
+    "Free and open, and comes with most distros.": "Gratis och fri, och följer med de flesta distributioner.",
     "Looks like Microsoft Office and opens Word and PowerPoint files best.": "Ser ut som Microsoft Office och öppnar Word- och PowerPoint-filer bäst.",
 })
 T.update({
     'Report a problem': 'Rapportera ett problem',
     'Something is still wrong? Sends your system info along. You see everything before it is sent.': 'Är något fortfarande fel? Din systeminfo skickas med. Du ser allt innan det skickas.',
     'Sends your system info along. You see everything before it is sent.': 'Din systeminfo skickas med. Du ser allt innan det skickas.',
-    'Still not working? Report a problem': 'Funkar det fortfarande inte? Rapportera problemet',
+    'Still not working? Report a problem': 'Fungerar det fortfarande inte? Rapportera problemet',
 })
 T.update({
     'zswap and zram are both on': 'zswap och zram är båda på',
@@ -389,7 +389,7 @@ T.update({
     'Turn off PulseAudio': 'Stäng av PulseAudio',
     'Turns the old PulseAudio off for good, so only PipeWire plays sound.': 'Stänger av gamla PulseAudio för gott, så att bara PipeWire spelar ljud.',
     'Your sound chip needs firmware': 'Ditt ljudchip behöver firmware',
-    'Newer laptops have no sound until this small driver file (SOF) is installed. Restart the computer afterwards.': 'Nyare laptops har inget ljud förrän den här lilla drivrutinsfilen (SOF) är installerad. Starta om datorn efteråt.',
+    'Newer bärbara datorer have no sound until this small driver file (SOF) is installed. Restart the computer afterwards.': 'Nyare bärbara datorer har inget ljud förrän den här lilla drivrutinsfilen (SOF) är installerad. Starta om datorn efteråt.',
 })
 T.update({'Undo': 'Ångra'})
 T.update({
@@ -398,5 +398,5 @@ T.update({
     'Also sent: {}': 'Skickas med: {}',
     'Send': 'Skicka',
     'Thank you! Your feedback has been sent': 'Tack! Din feedback är skickad',
-    "Couldn't send – check your internet connection": 'Kunde inte skicka – kolla internet',
+    "Couldn't send – check your internet connection": 'Kunde inte skicka – kontrollera internet',
 })

@@ -1,5 +1,10 @@
 # Changelog
 
+## Next version
+
+- **Dark mode is one simple choice:** follow the device, on or off
+- Clearer Swedish texts
+
 ## 0.2.0
 
 - **Feedback inside the app:** write what is good, wrong or missing and press Send. No account needed (Settings → Send feedback)

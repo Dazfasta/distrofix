@@ -794,8 +794,8 @@ class App(Adw.Application):
         dlg.add(page)
 
         look = Adw.PreferencesGroup(title=_("Appearance"))
-        themes = [("system", _("Follow system")), ("light", _("Light")), ("dark", _("Dark"))]
-        theme = Adw.ComboRow(title=_("Style"), model=Gtk.StringList.new([t for _k, t in themes]))
+        themes = [("system", _("Follow the device")), ("dark", _("On")), ("light", _("Off"))]
+        theme = Adw.ComboRow(title=_("Dark mode"), model=Gtk.StringList.new([t for _k, t in themes]))
         theme.set_selected([k for k, _t in themes].index(s["theme"]))
 
         def on_theme(row, _p):
@@ -805,7 +805,7 @@ class App(Adw.Application):
         theme.connect("notify::selected", on_theme)
         look.add(theme)
 
-        langs = [("system", _("Follow system")), ("en", "English"), ("de", "Deutsch"), ("es", "Español"),
+        langs = [("system", _("Follow the device")), ("en", "English"), ("de", "Deutsch"), ("es", "Español"),
                  ("fr", "Français"), ("pl", "Polski"), ("pt", "Português"), ("ru", "Русский"),
                  ("sv", "Svenska")]
         lang = Adw.ComboRow(title=_("Language"), model=Gtk.StringList.new([t for _k, t in langs]))
