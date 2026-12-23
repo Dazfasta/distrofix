@@ -1,6 +1,6 @@
 # Changelog
 
-## Next version
+## 0.2.1
 
 - **Dark mode is one simple choice:** follow the device, on or off
 - Clearer Swedish texts
