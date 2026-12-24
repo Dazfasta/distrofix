@@ -1,11 +1,14 @@
-# Distrofix
+<p align="center"><img src="data/icons/hicolor/scalable/apps/io.github.dazfasta.Distrofix.svg" width="104" alt=""></p>
+<h1 align="center">Distrofix</h1>
+<p align="center"><b>Fix common Linux problems with one click – no terminal needed.</b><br>It checks your computer, tells you in plain words what's wrong, and fixes it when you press a button.<br>Made for people who are new to Linux – and for everyone who'd rather not google terminal commands.</p>
 
-**Fix common Linux problems with one click – no terminal needed.**
+<p align="center"><a href="docs/demo.mp4"><img src="docs/demo.webp" alt="Distrofix: say what is wrong, let it check everything, press a button to fix it"></a></p>
 
-Distrofix checks your computer, tells you in plain words what's wrong, and fixes it when you press a button.
-It's made for people who are new to Linux – and for everyone who'd rather not google terminal commands.
-
-![Distrofix – describe the problem, open a card, press a button](docs/demo.gif)
+<p align="center">
+<a href="https://github.com/Dazfasta/distrofix/releases/latest"><img src="docs/get-deb.png" width="230" alt="Download the .deb for Ubuntu, Mint and Debian"></a>
+<a href="https://github.com/Dazfasta/distrofix/releases/latest"><img src="docs/get-rpm.png" width="230" alt="Download the .rpm for Fedora and openSUSE"></a>
+<a href="#install"><img src="docs/get-arch.png" width="230" alt="Install on Arch and others"></a>
+</p>
 
 ## What it does
 
