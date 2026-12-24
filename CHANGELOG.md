@@ -1,5 +1,11 @@
 # Changelog
 
+## Next version
+
+- **Controller:** speakers, mice and keyboards from Logitech, Razer, Sony or Microsoft are no longer taken for a controller without a driver.
+  Distrofix now looks at what the device says it is, not only at who made it. And not having a controller is no longer
+  a problem in Check everything
+
 ## 0.2.1
 
 - **Dark mode is one simple choice:** follow the device, on or off

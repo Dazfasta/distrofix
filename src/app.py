@@ -36,7 +36,7 @@ COLORS = {"setup": "yellow", "yesterday": "blue", "games": "purple", "anticheat"
 
 
 def problems():
-    return [(r, [x for x in r.run() if x.status in (core.FAIL, core.WARN)]) for r in core.RECIPES]
+    return [(r, [x for x in r.run() if x.status in (core.FAIL, core.WARN) and not x.asked]) for r in core.RECIPES]
 
 
 def cli(argv):
@@ -578,7 +578,7 @@ class Window(Adw.ApplicationWindow):
             for r in core.RECIPES:
                 res = r.run(lambda i, n, r=r, b=base: GLib.idle_add(step, b + i, r.title))
                 base += len(r.checks)
-                out.append((r, [x for x in res if x.status in (core.FAIL, core.WARN)]))
+                out.append((r, [x for x in res if x.status in (core.FAIL, core.WARN) and not x.asked]))
             GLib.idle_add(done, out)
         threading.Thread(target=work, daemon=True).start()
 

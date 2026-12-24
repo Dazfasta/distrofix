@@ -1,12 +1,14 @@
 """Game controller not found / no vibration."""
-import os, re
-from core import Recipe, Result, Fix, OK, WARN, FAIL, recipe, sh, read
+import glob, os, re
+from core import Recipe, Result, Fix, OK, WARN, FAIL, recipe, read
 from i18n import _
 
-# USB vendors that make gamepads (Microsoft, Sony, Nintendo, Logitech, 8BitDo, GameSir,
-# PowerA, PDP, Hori, Razer, Nacon, Valve)
-PAD_VENDORS = {"045e", "054c", "057e", "046d", "2dc8", "3537", "20d6", "0e6f", "0f0d",
-               "1532", "146b", "28de"}
+USB = "/sys/bus/usb/devices"
+# The company alone says nothing: Logitech, Razer, Sony and Microsoft make mice, keyboards and speakers too.
+# So a controller is known by what it tells Linux it is, and only then by its name.
+XBOX = {("ff", "5d"), ("ff", "47"), ("ff", "d0"), ("58", "42")}          # interfaces that need the xpad driver
+NAME = re.compile(r"controller|gamepad|game ?pad|joystick|dual ?shock|dual ?sense|\bpad\b", re.I)
+NOT_PAD = re.compile(r"\bA?RGB\b|\bLEDs?\b|\bfans?\b|light|audio|speaker|headset|keyboard|mouse|keypad|touch ?pad|mouse ?pad|host|hub|storage|usb controller", re.I)
 
 
 def _input_devices():
@@ -34,27 +36,51 @@ def _pads():
     return [d for d in _input_devices() if any(h.startswith("js") for h in d.get("handlers", []))]
 
 
+def _plugged():
+    """Controllers on USB that Linux doesn't show as a gamepad: (name, does it miss its driver?)"""
+    out = []
+    for d in sorted(glob.glob(USB + "/*")):
+        name = read(d + "/product")
+        if not os.path.exists(d + "/idVendor") or read(d + "/bDeviceClass") == "09":
+            continue
+        xbox = pad = False
+        for i in glob.glob(d + "/*:*"):
+            if (read(i + "/bInterfaceClass").lower(), read(i + "/bInterfaceSubClass").lower()) in XBOX:
+                driver = os.path.exists(i + "/driver")
+                if driver and read(i + "/bInterfaceProtocol") == "81":
+                    continue                         # a wireless receiver, waiting for its controller
+                pad, xbox = True, xbox or not driver
+            for r in glob.glob(i + "/*/report_descriptor"):
+                try:
+                    with open(r, "rb") as f:         # it begins with what it is: generic desktop, joystick or gamepad
+                        pad = pad or f.read(4) in (b"\x05\x01\x09\x04", b"\x05\x01\x09\x05")
+                except OSError:
+                    pass
+        if pad or NAME.search(name) and not NOT_PAD.search(name):
+            out.append((name or read(d + "/idVendor") + ":" + read(d + "/idProduct"), xbox))
+    return out
+
+
 def found():
     pads = _pads()
     if pads:
         return Result(OK, _("Controller found: {}").format(", ".join(p["name"] for p in pads)))
     # Nothing as a joystick – is a gamepad plugged in on USB at all?
-    _c, usb = sh(["lsusb"])
-    plugged = [l for l in usb.splitlines()
-               if re.search(r"ID (\w{4}):", l) and re.search(r"ID (\w{4}):", l).group(1) in PAD_VENDORS]
-    loaded = os.path.isdir("/sys/module/xpad")
-    if plugged and not loaded:
-        return Result(FAIL, _("A controller is plugged in, but its driver isn't loaded"),
-                      plugged[0].split(" ", 6)[-1],
+    plugged = _plugged()
+    lost = [n for n, driver_missing in plugged if driver_missing]
+    if lost:
+        return Result(FAIL, _("A controller is plugged in, but its driver isn't loaded"), lost[0],
                       Fix(_("Load driver"), ["modprobe", "xpad"], root=True,
                           explain=_("Loads the Xbox-style controller driver (xpad).")))
     if plugged:
         return Result(FAIL, _("A controller is plugged in, but it doesn't show up as a gamepad"),
                       _("Many controllers have modes. Try the Xbox mode "
                         "(often: hold a button combo while plugging in, see the manual)."))
-    return Result(FAIL, _("No controller found"),
-                  _("Plug it in with a cable first. If it's wireless, check that the "
-                    "dongle is in and the controller is on."))
+    r = Result(FAIL, _("No controller found"),
+               _("Plug it in with a cable first. If it's wireless, check that the "
+                 "dongle is in and the controller is on."))
+    r.asked = True                                   # not everybody has one: only a problem for the person who opened this card
+    return r
 
 
 def vibration():

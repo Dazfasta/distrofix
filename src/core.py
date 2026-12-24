@@ -29,6 +29,7 @@ class Result:
     title: str
     detail: str = ""
     fix: Fix | None = None
+    asked: bool = False        # only a problem for the person who opened that card (no controller plugged in)
 
 
 @dataclass
