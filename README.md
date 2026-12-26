@@ -18,7 +18,7 @@
 | 🕘 **It worked yesterday** | Shows what was updated in the last days and lets you **go back** to the previous version – kernel, drivers, Mesa… |
 | 🎮 **Game won't start** | Steam games that close right away, Wine/Proton crashes, Vulkan, 32-bit drivers, memory map limit, split-lock slowdowns, GameMode |
 | 🛡️ **Anti-cheat games** | Which of your Steam games block Linux, and whether your PC is ready for Linux anti-cheat (Secure Boot, TPM, IOMMU) |
-| 🔇 **No sound** | Sound system, muted or silent speakers and microphone, switch device – updates live while you change the volume |
+| 🔇 **No sound** | Sound system, muted or silent speakers and microphone, switch device, make a slider that is almost silent at low volume stronger – updates live while you change the volume |
 | 📶 **Internet & Bluetooth** | No internet, DNS, Wi-Fi/Bluetooth switched off, hotel Wi-Fi login, printers |
 | 🕹️ **Controller** | Controller not found, vibration, permissions |
 | 🔧 **Drivers & firmware** | NVIDIA driver, Wi-Fi cards, missing firmware, firmware updates (fwupd), known-bad SSD firmware, **BIOS updates for ASUS boards – downloaded, put on a USB stick and installed from inside the app** |

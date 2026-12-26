@@ -25,7 +25,7 @@ FEEDBACK_FIELDS = ('entry.508560297', 'entry.200887520', 'entry.988882601')     
 DONATE_URL = "https://ko-fi.com/dazfasta"                 # e.g. GitHub Sponsors / Ko-fi – the Donate button appears when this is set
 APP_ID = "io.github.dazfasta.Distrofix"
 APP_NAME = "Distrofix"
-VERSION = "0.2.2"
+VERSION = "0.2.3"
 HERE = os.path.dirname(os.path.abspath(__file__))
 ICONS = {core.OK: "object-select-symbolic", core.WARN: "dialog-warning-symbolic",
          core.FAIL: "dialog-error-symbolic", core.INFO: "dialog-information-symbolic"}

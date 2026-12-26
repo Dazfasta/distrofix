@@ -461,4 +461,11 @@ T.update({
     'Send': 'Отправить',
     'Thank you! Your feedback has been sent': 'Спасибо! Ваш отзыв отправлен',
     "Couldn't send – check your internet connection": 'Не удалось отправить – проверьте интернет',
+    'The volume slider is stronger at low levels': 'Ползунок громкости сильнее на низких уровнях',
+    'Put back': 'Вернуть',
+    'The volume slider works as it did before. The sound is gone for a few seconds.': 'Ползунок громкости снова работает как раньше. Звук пропадёт на несколько секунд.',
+    'Almost silent at low volume?': 'Почти не слышно на малой громкости?',
+    'Linux turns the sound down more than Windows does, so 20% can seem silent. This makes the low part of the slider stronger. 100% stays as loud as it is now, and nothing extra is installed.': 'Linux убавляет звук сильнее, чем Windows, поэтому 20% может казаться тишиной. Это усиливает нижнюю часть ползунка. 100% остаётся таким же громким, как сейчас, и ничего дополнительно не устанавливается.',
+    'Make it stronger': 'Сделать громче',
+    'Changes the volume slider for {}. It sounds as loud as now, but the slider shows a lower number. The sound is gone for a few seconds.': 'Меняет ползунок громкости для {}. Звук такой же громкий, как сейчас, но ползунок показывает меньшее число. Звук пропадёт на несколько секунд.',
 })

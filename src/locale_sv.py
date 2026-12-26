@@ -399,4 +399,11 @@ T.update({
     'Send': 'Skicka',
     'Thank you! Your feedback has been sent': 'Tack! Din feedback är skickad',
     "Couldn't send – check your internet connection": 'Kunde inte skicka – kontrollera internet',
+    'The volume slider is stronger at low levels': 'Volymreglaget är starkare på låga nivåer',
+    'Put back': 'Ändra tillbaka',
+    'The volume slider works as it did before. The sound is gone for a few seconds.': 'Volymreglaget fungerar som förut igen. Ljudet försvinner några sekunder.',
+    'Almost silent at low volume?': 'Nästan tyst på låg volym?',
+    'Linux turns the sound down more than Windows does, so 20% can seem silent. This makes the low part of the slider stronger. 100% stays as loud as it is now, and nothing extra is installed.': 'Linux sänker ljudet mer än Windows, så 20 % kan låta som avstängt. Det här gör den låga delen av reglaget starkare. 100 % är lika högt som nu, och inget extra installeras.',
+    'Make it stronger': 'Gör det starkare',
+    'Changes the volume slider for {}. It sounds as loud as now, but the slider shows a lower number. The sound is gone for a few seconds.': 'Ändrar volymreglaget för {}. Det låter lika högt som nu, men reglaget visar en lägre siffra. Ljudet försvinner några sekunder.',
 })

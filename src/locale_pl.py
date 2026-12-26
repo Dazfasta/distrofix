@@ -461,4 +461,11 @@ T.update({
     'Send': 'Wyślij',
     'Thank you! Your feedback has been sent': 'Dziękujemy! Opinia została wysłana',
     "Couldn't send – check your internet connection": 'Nie udało się wysłać – sprawdź internet',
+    'The volume slider is stronger at low levels': 'Suwak głośności jest mocniejszy przy niskich poziomach',
+    'Put back': 'Przywróć',
+    'The volume slider works as it did before. The sound is gone for a few seconds.': 'Suwak głośności znów działa jak wcześniej. Dźwięk zniknie na kilka sekund.',
+    'Almost silent at low volume?': 'Prawie cisza przy małej głośności?',
+    'Linux turns the sound down more than Windows does, so 20% can seem silent. This makes the low part of the slider stronger. 100% stays as loud as it is now, and nothing extra is installed.': 'Linux ścisza dźwięk bardziej niż Windows, więc 20% może wydawać się ciszą. To wzmacnia dolną część suwaka. 100% pozostaje tak głośne jak teraz i nic dodatkowego nie jest instalowane.',
+    'Make it stronger': 'Wzmocnij',
+    'Changes the volume slider for {}. It sounds as loud as now, but the slider shows a lower number. The sound is gone for a few seconds.': 'Zmienia suwak głośności dla {}. Dźwięk jest tak głośny jak teraz, ale suwak pokazuje niższą liczbę. Dźwięk zniknie na kilka sekund.',
 })

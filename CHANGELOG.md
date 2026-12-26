@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.3
+
+- **Almost silent at low volume?** Linux turns the sound down more than Windows does, so 20% can seem like nothing at all.
+  The No sound card now has a button that makes the low part of the volume slider stronger. 100% stays as loud as it was,
+  nothing is amplified, and no extra program is installed. **Put back** undoes it at any time. Works for speakers,
+  headsets and laptops with a volume of their own (not HDMI), and needs WirePlumber 0.5 or newer – on Ubuntu 24.04 the button is not shown
+
 ## 0.2.2
 
 - **Controller:** speakers, mice and keyboards from Logitech, Razer, Sony or Microsoft are no longer taken for a controller without a driver.

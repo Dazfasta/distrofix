@@ -461,4 +461,11 @@ T.update({
     'Send': 'Envoyer',
     'Thank you! Your feedback has been sent': 'Merci ! Votre avis a été envoyé',
     "Couldn't send – check your internet connection": 'Envoi impossible – vérifiez internet',
+    'The volume slider is stronger at low levels': 'Le curseur de volume est plus fort aux niveaux bas',
+    'Put back': 'Rétablir',
+    'The volume slider works as it did before. The sound is gone for a few seconds.': 'Le curseur de volume fonctionne de nouveau comme avant. Le son est coupé quelques secondes.',
+    'Almost silent at low volume?': 'Presque muet à faible volume ?',
+    'Linux turns the sound down more than Windows does, so 20% can seem silent. This makes the low part of the slider stronger. 100% stays as loud as it is now, and nothing extra is installed.': "Linux baisse le son plus que Windows, donc 20 % peut sembler muet. Ceci rend la partie basse du curseur plus forte. 100 % reste aussi fort que maintenant, et rien de plus n'est installé.",
+    'Make it stronger': 'Rendre plus fort',
+    'Changes the volume slider for {}. It sounds as loud as now, but the slider shows a lower number. The sound is gone for a few seconds.': 'Modifie le curseur de volume de {}. Le son est aussi fort que maintenant, mais le curseur affiche un nombre plus bas. Le son est coupé quelques secondes.',
 })

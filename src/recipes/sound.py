@@ -1,5 +1,6 @@
 """No sound / microphone problems (PipeWire + WirePlumber)."""
-import re
+import os, re
+import loudness
 from core import Recipe, Result, Fix, OK, WARN, FAIL, INFO, recipe, sh, have, read, distro, install_cmd
 from i18n import _
 
@@ -170,6 +171,27 @@ def pulse_conflict():
                       undo=["systemctl", "--user", "unmask", "pulseaudio.service", "pulseaudio.socket"]))
 
 
+def low_volume():
+    """The slider is almost silent at low levels: a table for the card's own volume, no program in between (loudness.py)."""
+    if not have("wpctl") or not have("pw-dump"):
+        return None
+    c = loudness.card()
+    if not c or not c["state"]:
+        return None
+    run = ["python3", "-I", os.path.abspath(loudness.__file__)]
+    on, off = run + ["on", c["name"]], run + ["off", c["name"]]
+    if c["state"] == "on":
+        return Result(OK, _("The volume slider is stronger at low levels"), c["title"],
+                      Fix(_("Put back"), off, undo=on, explain=_("The volume slider works as it did before. "
+                          "The sound is gone for a few seconds.")) if c["ours"] else None)
+    return Result(INFO, _("Almost silent at low volume?"),
+                  _("Linux turns the sound down more than Windows does, so 20% can seem silent. This makes the low part of the "
+                    "slider stronger. 100% stays as loud as it is now, and nothing extra is installed."),
+                  Fix(_("Make it stronger"), on, undo=off,
+                      explain=_("Changes the volume slider for {}. It sounds as loud as now, but the slider shows a lower number. "
+                                "The sound is gone for a few seconds.").format(c["title"])))
+
+
 SOF = {"arch": "sof-firmware", "fedora": "alsa-sof-firmware", "debian": "firmware-sof-signed", "suse": "sof-firmware"}
 
 
@@ -191,6 +213,6 @@ def firmware():
 
 recipe(Recipe("sound", "audio-volume-muted-symbolic", _("No sound"),
               _("Speakers, headset, microphone"),
-              ["sound", "audio", "speaker", "headset", "mic", "microphone", "volume",
-               "ljud", "högtalare", "mikrofon", "discord", "bluetooth", "hdmi", "muffled", "pulseaudio", "firmware"],
-              [services, pulse_conflict, firmware, output, cards_off, bluetooth, mic], live=lambda: sh(["wpctl", "status"])[1].split("Video")[0]))
+              ["sound", "audio", "speaker", "headset", "mic", "microphone", "volume", "quiet", "low", "loudness",
+               "ljud", "volym", "tyst", "svagt", "högtalare", "mikrofon", "discord", "bluetooth", "hdmi", "muffled", "pulseaudio", "firmware"],
+              [services, pulse_conflict, firmware, low_volume, output, cards_off, bluetooth, mic], live=lambda: sh(["wpctl", "status"])[1].split("Video")[0]))
