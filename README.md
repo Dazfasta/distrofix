@@ -10,6 +10,8 @@
 <a href="#install"><img src="docs/get-arch.png" width="230" alt="Install on Arch and others"></a>
 </p>
 
+<p align="center"><a href="https://ko-fi.com/dazfasta"><img src="https://img.shields.io/badge/Donate-%E2%9D%A4-db61a2?style=for-the-badge&logo=kofi&logoColor=white" alt="Donate on Ko-fi"></a></p>
+
 ## What it does
 
 | Card | What it checks and fixes |
@@ -89,6 +91,12 @@ You can also press **Check for updates** at the bottom of Settings.
 
 Each card is a small Python file in `src/recipes/`. A check returns a result, and optionally a fix (a command).
 Try a card from the terminal with `python3 src/app.py --check sound` (`--list` shows all cards).
+
+## Support
+
+Distrofix is free. If it saved you some time, a small gift on Ko-fi keeps it going – or give it a ⭐ so that others find it.
+
+<a href="https://ko-fi.com/dazfasta"><img src="https://img.shields.io/badge/Donate-%E2%9D%A4-db61a2?style=for-the-badge&logo=kofi&logoColor=white" alt="Donate on Ko-fi"></a>
 
 ## License
 
